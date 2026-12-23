@@ -7,6 +7,7 @@ import {
   createSimpleObjectKind,
   createMuseumObject,
   dismissEditorModals,
+  editorCanvas,
   createPage,
   insertMuseumBlock,
   createPageWithBlock,
@@ -27,7 +28,6 @@ test.describe("Utility Functions Validation", () => {
       label: "Test Artifact",
       labelPlural: "Test Artifacts",
       description: "Archaeological artifacts for testing",
-      categorized: true,
       fields: [
         { name: "Discovery Date", type: "date", required: true },
         { name: "Location", type: "plain", public: true, quickBrowse: true },
@@ -67,11 +67,6 @@ test.describe("Utility Functions Validation", () => {
       .locator(".kind-description-textarea")
       .inputValue();
     expect(descValue).toBe("Archaeological artifacts for testing");
-
-    const categorizedChecked = await page
-      .locator(".kind-categorized-checkbox")
-      .isChecked();
-    expect(categorizedChecked).toBe(true);
 
     // Verify fields were created (should have 4 field accordions)
     await page.waitForTimeout(1000); // Give React time to render
@@ -114,10 +109,8 @@ test.describe("Utility Functions Validation", () => {
     await page.waitForTimeout(2000);
 
     // Should either show classic editor or block editor
-    const hasEditor = await page
-      .locator("#title, .editor-post-title__input")
-      .isVisible({ timeout: 5000 });
-    expect(hasEditor).toBe(true);
+    const canvas = await editorCanvas(page);
+    await expect(canvas.locator(".editor-post-title__input")).toBeVisible();
 
     // Clean up
     await deleteAllObjectKinds(page);
@@ -168,22 +161,10 @@ test.describe("Utility Functions Validation", () => {
     await dismissEditorModals(page);
 
     // Verify we can interact with the editor
-    const editorReady = await page
-      .locator(".editor-post-title__input, #title")
-      .isVisible({ timeout: 10000 });
-    expect(editorReady).toBe(true);
-
-    // Should be able to type in title
-    if (await page.locator(".editor-post-title__input").isVisible()) {
-      await page.fill(
-        ".editor-post-title__input",
-        "Test Page After Modal Dismiss",
-      );
-      const titleValue = await page
-        .locator(".editor-post-title__input")
-        .textContent();
-      expect(titleValue.trim()).toBe("Test Page After Modal Dismiss");
-    }
+    const canvas = await editorCanvas(page);
+    const title = canvas.locator(".editor-post-title__input");
+    await title.fill("Test Page After Modal Dismiss");
+    await expect(title).toHaveText("Test Page After Modal Dismiss");
   });
 
   test("createPage creates page with content", async ({ page }) => {
@@ -220,7 +201,10 @@ test.describe("Utility Functions Validation", () => {
     await dismissEditorModals(page);
 
     // Add title
-    await page.fill(".editor-post-title__input", "Test Block Insertion");
+    const canvas = await editorCanvas(page);
+    await canvas
+      .locator(".editor-post-title__input")
+      .fill("Test Block Insertion");
 
     // Insert a museum block - use Object Gallery since it's available
     await insertMuseumBlock(
@@ -230,7 +214,7 @@ test.describe("Utility Functions Validation", () => {
     );
 
     // Verify block was inserted
-    const blockInserted = await page
+    const blockInserted = await canvas
       .locator(".wp-block-wp-museum-object-gallery")
       .isVisible();
     expect(blockInserted).toBe(true);

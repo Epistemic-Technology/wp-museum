@@ -9,6 +9,8 @@ namespace MikeThicke\WPMuseum;
 
 defined( 'ABSPATH' ) || exit;
 
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- fields live in the plugin's own table. These queries write it, or check it just before writing, which needs current data.
+
 /**
  * Class representing a single museum object field.
  */
@@ -201,8 +203,10 @@ class MObjectField {
 			$instance->factors = [];
 		}
 
-		// Ensure that slug exists and is unique.
-		$instance->set_field_slug_from_name();
+		$instance->slug = $row->slug ?? '';
+		if ( ! $instance->slug ) {
+			$instance->set_field_slug_from_name();
+		}
 
 		// Clean dimensions object.
 		$instance->set_dimensions(
@@ -275,13 +279,53 @@ class MObjectField {
 			$instance->factors = [];
 		}
 
-		// Ensure that slug exists and is unique.
-		$instance->set_field_slug_from_name();
+		$instance->slug = $instance->saved_slug();
+		if ( ! $instance->slug ) {
+			$instance->set_field_slug_from_name();
+		}
 		$instance->set_dimensions(
 			isset( $field_data['dimensions'] ) ? $field_data['dimensions'] : []
 		);
 
 		return $instance;
+	}
+
+	/**
+	 * The slug this field has in the database, if it has to be kept.
+	 *
+	 * It is the meta key the field's values are stored under, so it is fixed
+	 * once any object has a value. Until then it follows the field's name: the
+	 * admin screen first saves a new field with a placeholder name.
+	 */
+	private function saved_slug(): string {
+		global $wpdb;
+		if ( $this->field_id <= 0 ) {
+			return '';
+		}
+		$saved = $wpdb->get_row(
+			$wpdb->prepare(
+				'SELECT slug, name, kind_id FROM %i WHERE field_id = %d',
+				$wpdb->prefix . WPM_PREFIX . 'mobject_fields',
+				$this->field_id
+			)
+		);
+		if ( ! $saved || ! $saved->slug ) {
+			return '';
+		}
+		if ( $saved->name === $this->name ) {
+			return $saved->slug;
+		}
+		$kind      = get_kind( (int) $saved->kind_id );
+		$has_value = $kind && $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT 1 FROM {$wpdb->postmeta} pm
+				INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id
+				WHERE pm.meta_key = %s AND p.post_type = %s LIMIT 1",
+				$saved->slug,
+				$kind->type_name
+			)
+		);
+		return $has_value ? $saved->slug : '';
 	}
 
 	/**
@@ -297,19 +341,12 @@ class MObjectField {
 			return;
 		}
 
-		$name = preg_replace( '/[^A-Za-z0-9 ]/', '', $this->name );
+		$name = preg_replace( '/[^A-Za-z0-9 ]/', '', remove_accents( $this->name ) );
 		$name = preg_replace( '/\s+/', '-', $name );
 		$name = substr( trim( strtolower( $name ) ), 0, 255 );
-
-		// Check if the table exists before querying it
-		$table_exists = $wpdb->get_var(
-			$wpdb->prepare( 'SHOW TABLES LIKE %s', $table_name )
-		);
-
-		// If table doesn't exist (e.g., during tests), just use the basic slug
-		if ( ! $table_exists ) {
-			$this->slug = $name;
-			return;
+		if ( '' === trim( $name, '-' ) && '' !== $this->name ) {
+			// Nothing usable, eg. a name in a non-Latin script.
+			$name = 'field-' . substr( md5( $this->name ), 0, 8 );
 		}
 
 		$duplicates        = true;

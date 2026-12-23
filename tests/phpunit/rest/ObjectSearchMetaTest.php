@@ -252,9 +252,79 @@ class ObjectSearchMetaTest extends BaseRESTTest {
 	}
 
 	/**
+	 * Add a field to the instrument kind.
+	 */
+	private function create_field( string $name, string $type, bool $is_public ): void {
+		$field = WPMuseum\MObjectField::from_rest(
+			[
+				'kind_id' => WPMuseum\get_kind_from_typename( 'wpm_instrument' )->kind_id,
+				'name'    => $name,
+				'type'    => $type,
+				'public'  => $is_public,
+			]
+		);
+		$field->save_to_db();
+		wp_cache_flush();
+	}
+
+	/**
+	 * IDs of instruments matching the given search terms.
+	 */
+	private function search( array $terms ): array {
+		$filter = WPMuseum\add_object_meta_query_filter( $terms, WPMuseum\get_mobject_kinds() );
+		$query  = new \WP_Query(
+			[
+				'post_type'        => WPMuseum\get_object_type_names(),
+				'post_status'      => 'publish',
+				'posts_per_page'   => -1,
+				'suppress_filters' => false,
+			]
+		);
+		remove_filter( 'posts_where', $filter, 10 );
+		return wp_list_pluck( $query->posts, 'ID' );
+	}
+
+	/**
+	 * Date fields can be searched by range, with either end left open.
+	 */
+	public function test_date_field_range() {
+		$this->create_field( 'Built', 'date', true );
+		$old     = $this->create_object( 'Old', [ 'built' => '1850-06-01' ] );
+		$new     = $this->create_object( 'New', [ 'built' => '1950-06-01' ] );
+		$undated = $this->create_object( 'Undated', [ 'built' => '' ] );
+
+		$in_range = function ( $range ) {
+			return $this->search( [ 'searchFields' => [ [ 'field' => 'built', 'search' => wp_json_encode( $range ) ] ] ] );
+		};
+		$this->assertSame( [ $new ], $in_range( [ 'fromDate' => '1900-01-01' ] ) );
+		$this->assertSame( [ $old ], $in_range( [ 'toDate' => '1900-01-01' ] ) );
+		$this->assertSame( [], $in_range( [ 'fromDate' => '1860-01-01', 'toDate' => '1900-01-01' ] ) );
+		$this->assertContains( $undated, $in_range( [] ) );
+	}
+
+	/**
+	 * Visitors can't use the search to guess the values of non-public fields
+	 * or of other plugins' post meta.
+	 */
+	public function test_private_fields_are_not_searchable_by_visitors() {
+		$this->create_field( 'Valuation', 'plain', false );
+		$id    = $this->create_object( 'Orrery', [ 'valuation' => '9000', '_secret' => '9000' ] );
+		$terms = fn( $slug ) => [ 'searchFields' => [ [ 'field' => $slug, 'search' => '9000' ] ] ];
+
+		wp_set_current_user( 0 );
+		$this->assertSame( [], $this->search( $terms( 'valuation' ) ) );
+		$this->assertSame( [], $this->search( $terms( '_secret' ) ) );
+
+		wp_set_current_user( $this->factory->user->create( [ 'role' => 'editor' ] ) );
+		$this->assertSame( [ $id ], $this->search( $terms( 'valuation' ) ) );
+	}
+
+	/**
 	 * A required flag filters out objects that do not have it set.
 	 */
 	public function test_selected_flag_filter_narrows_results() {
+		// The fixture's On Display flag is not a public field.
+		wp_set_current_user( $this->factory->user->create( [ 'role' => 'editor' ] ) );
 		$displayed = $this->create_object(
 			"Displayed {$this->token} Object",
 			[ 'on-display' => '1' ]

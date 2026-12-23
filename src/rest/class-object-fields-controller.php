@@ -108,7 +108,7 @@ class Object_Fields_Controller extends \WP_REST_Controller {
 		$fields          = get_mobject_fields( $kind->kind_id );
 		$filtered_fields = [];
 		foreach ( $fields as $field ) {
-			if ( $field->public || current_user_can( 'edit_posts' ) ) {
+			if ( $field->public || can_view_unpublished_objects() ) {
 				$response_item =
 					$this->prepare_item_for_response( $field->to_array(), $request );
 

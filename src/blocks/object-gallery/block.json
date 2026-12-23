@@ -1,6 +1,6 @@
 {
     "$schema": "https://schemas.wp.org/trunk/block.json",
-    "apiVersion": 2,
+    "apiVersion": 3,
     "name": "wp-museum/object-gallery",
     "title": "Object Gallery",
     "description": "A grid of square images with a variable number of rows and columns showing images for a particular museum object.",

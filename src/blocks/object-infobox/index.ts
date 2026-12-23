@@ -40,7 +40,7 @@ import { museum } from '../../icons';
 
 
 registerMuseumBlock('wp-museum/object-infobox', {
-	title: __('Object Infobox'),
+	title: __('Object Infobox', 'wp-museum'),
 	icon: museum,
 	category: 'wp-museum',
 	supports: {

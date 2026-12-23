@@ -86,9 +86,8 @@ const RemoteOptions = (props: RemoteOptionsProps) => {
   const { siteOptions, updateSiteOption } = props;
 
   const {
-    allow_remote_requests,
-    allow_unregistered_requests,
-    rest_authorized_domains,
+    wpm_allow_remote_requests,
+    wpm_rest_authorized_domains,
   } = siteOptions;
 
   return (
@@ -97,39 +96,24 @@ const RemoteOptions = (props: RemoteOptionsProps) => {
         <label>
           <input
             type="checkbox"
-            checked={!!allow_remote_requests}
+            checked={!!wpm_allow_remote_requests}
             onChange={(event) =>
-              updateSiteOption("allow_remote_requests", event.target.checked)
+              updateSiteOption("wpm_allow_remote_requests", event.target.checked)
             }
           />
-          Allow remote requests
-        </label>
-      </div>
-      <div className="option-item">
-        <label>
-          <input
-            type="checkbox"
-            checked={!!allow_unregistered_requests}
-            onChange={(event) =>
-              updateSiteOption(
-                "allow_unregistered_requests",
-                event.target.checked,
-              )
-            }
-          />
-          Allow unregistered requests
+          Allow requests from other websites
         </label>
       </div>
       <div className="option-item">
         <label htmlFor="authorized-domains">
-          Allow requests from these domains (leave blank for all):
+          Only from these domains, separated by commas (leave blank for all):
         </label>
         <input
           id="authorized-domains"
           type="text"
-          value={rest_authorized_domains || ""}
+          value={wpm_rest_authorized_domains || ""}
           onChange={(event) =>
-            updateSiteOption("rest_authorized_domains", event.target.value)
+            updateSiteOption("wpm_rest_authorized_domains", event.target.value)
           }
         />
       </div>
@@ -205,11 +189,12 @@ const RemoteAdmin = (props: RemoteAdminProps) => {
   return (
     <div className="museum-admin-remote">
       <div className="admin-header">
-        <h1>Remote Requests Administration</h1>
+        <h1>Remote Access</h1>
         <p>
-          Manage remote clients that can access your museum data via the REST
-          API. Configure which domains are allowed to make requests and control
-          access permissions.
+          Choose whether pages on other websites may read your published museum
+          data through the REST API, and from which domains. Published objects
+          and collections are public whatever you choose here: these settings
+          only control requests made by a visitor's browser from another site.
         </p>
       </div>
 

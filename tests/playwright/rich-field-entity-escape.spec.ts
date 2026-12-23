@@ -28,8 +28,7 @@ test.describe("Rich field entity-escape preservation (#116)", () => {
       () => (window as any).wpApiSettings?.nonce as string | undefined
     );
 
-    // The bundled default kind (#4) ships with a "Description" field of
-    // type rich — perfect target for this regression test.
+    // Add a rich text field to the bundled default kind.
     const kindsResp = await page.request.get(
       "/wp-json/wp-museum/v1/mobject_kinds",
       { headers: { "X-WP-Nonce": nonce } }
@@ -39,6 +38,26 @@ test.describe("Rich field entity-escape preservation (#116)", () => {
     );
     expect(kind).toBeTruthy();
     const postType = kind.type_name;
+    const fieldsPath = `/wp-json/wp-museum/v1/${postType}/fields`;
+    const headers = { "X-WP-Nonce": nonce };
+    const fields = await (
+      await page.request.get(fieldsPath, { headers })
+    ).json();
+    const fieldResp = await page.request.post(fieldsPath, {
+      headers,
+      data: {
+        ...fields,
+        "-1": {
+          field_id: -1,
+          kind_id: kind.kind_id,
+          name: "Notes",
+          type: "rich",
+          public: true,
+          display_order: 99,
+        },
+      },
+    });
+    expect(fieldResp.ok()).toBe(true);
 
     const richValue =
       '<p>See ' +
@@ -60,7 +79,7 @@ test.describe("Rich field entity-escape preservation (#116)", () => {
           content: objectContent,
           meta: {
             "catalogue-number": "ENT.116",
-            description: richValue,
+            notes: richValue,
           },
         },
         headers: { "X-WP-Nonce": nonce },

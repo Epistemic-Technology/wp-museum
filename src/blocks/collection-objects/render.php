@@ -15,6 +15,8 @@ namespace MikeThicke\WPMuseum;
 
 defined( 'ABSPATH' ) || exit;
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- WordPress includes this file inside a function, so these variables are local.
+
 $collection_id = get_the_ID();
 if ( ! $collection_id ) {
 	return;
@@ -29,7 +31,7 @@ if ( 0 === $results_per_page ) {
 $search_text  = isset( $_GET['searchText'] ) ? sanitize_text_field( wp_unslash( $_GET['searchText'] ) ) : '';
 $only_title   = isset( $_GET['onlyTitle'] ) ? rest_sanitize_boolean( sanitize_text_field( wp_unslash( $_GET['onlyTitle'] ) ) ) : true;
 $current_page = isset( $_GET['wpm_page'] ) ? max( 1, (int) $_GET['wpm_page'] ) : 1;
-// phpcs:enable
+// phpcs:enable WordPress.Security.NonceVerification.Recommended
 
 $kinds         = get_mobject_kinds();
 $object_posts  = [];

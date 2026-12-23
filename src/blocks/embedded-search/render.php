@@ -14,18 +14,20 @@ namespace MikeThicke\WPMuseum;
 
 defined( 'ABSPATH' ) || exit;
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- WordPress includes this file inside a function, so these variables are local.
+
 $search_page_url     = isset( $attributes['searchPageURL'] ) ? trim( (string) $attributes['searchPageURL'] ) : '';
 $advanced_search_url = isset( $attributes['advancedSearchURL'] ) ? trim( (string) $attributes['advancedSearchURL'] ) : '';
 $show_title_toggle   = ! empty( $attributes['showTitleToggle'] );
 $header_text         = isset( $attributes['headerText'] ) ? (string) $attributes['headerText'] : '';
 $max_width           = isset( $attributes['maxWidth'] ) ? (float) $attributes['maxWidth'] : 100;
 
-$wrapper_attributes = get_block_wrapper_attributes(
-	[
-		'class' => 'wpm-embedded-search-block',
-		'style' => 'max-width:' . $max_width . '%',
-	]
-);
+$wrapper = [ 'class' => 'wpm-embedded-search-block' ];
+if ( $max_width < 100 ) {
+	// At 100% the theme's own content width applies.
+	$wrapper['style'] = 'max-width:' . $max_width . '%';
+}
+$wrapper_attributes = get_block_wrapper_attributes( $wrapper );
 ?>
 <div <?php echo $wrapper_attributes; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by get_block_wrapper_attributes(). ?>>
 	<?php if ( '' !== trim( wp_strip_all_tags( $header_text ) ) ) : ?>

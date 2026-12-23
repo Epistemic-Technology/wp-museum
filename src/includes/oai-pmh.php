@@ -14,7 +14,7 @@ defined( 'ABSPATH' ) || exit;
 use WP_Error;
 
 /**
- * Register the include_oai_pmh meta field for museum objects.
+ * Register the wpm_include_oai_pmh meta field for museum objects.
  */
 function register_oai_pmh_meta() {
 	$object_post_types = get_object_type_names();
@@ -22,7 +22,7 @@ function register_oai_pmh_meta() {
 	foreach ( $object_post_types as $post_type ) {
 		register_post_meta(
 			$post_type,
-			'include_oai_pmh',
+			'wpm_include_oai_pmh',
 			[
 				'type'          => 'boolean',
 				'description'   => 'Include in OAI-PMH feed',
@@ -34,32 +34,29 @@ function register_oai_pmh_meta() {
 						'default' => true,
 					],
 				],
-				'auth_callback' => function () {
-					return current_user_can( 'edit_posts' );
-				},
+				'auth_callback' => __NAMESPACE__ . '\\can_edit_object_meta',
 			]
 		);
 	}
 }
 
 function add_oai_pmh_rewrite_rules() {
-	add_rewrite_rule( '^oai-pmh/?', 'index.php?oai_pmh=1', 'top' );
+	add_rewrite_rule( '^oai-pmh/?$', 'index.php?wpm_oai_pmh=1', 'top' );
 }
 
 function add_oai_pmh_query_vars( $vars ) {
-	$vars[] = 'oai_pmh';
+	$vars[] = 'wpm_oai_pmh';
 	return $vars;
 }
 
 function handle_oai_pmh_request() {
-	if ( ! get_query_var( 'oai_pmh' ) ) {
+	if ( ! get_query_var( 'wpm_oai_pmh' ) || ! get_option( WPM_PREFIX . 'oai_pmh_enabled' ) ) {
 		return;
 	}
 
-	// Set XML content type (skip during tests to avoid headers already sent error)
-	// if (!defined("WP_TESTS_DOMAIN")) {
-	//     header("Content-Type: text/xml; charset=utf-8");
-	// }
+	if ( ! headers_sent() ) {
+		header( 'Content-Type: text/xml; charset=utf-8' );
+	}
 
 	// Get and validate verb. OAI-PMH is a public read-only harvesting endpoint
 	// defined by the Open Archives Initiative, so WordPress nonces do not apply.
@@ -103,7 +100,16 @@ function handle_oai_pmh_request() {
     // phpcs:disable WordPress.Security.NonceVerification
 	$args = array_merge( wp_unslash( $_GET ), wp_unslash( $_POST ) );
     // phpcs:enable WordPress.Security.NonceVerification
-	unset( $args['oai_pmh'] ); // Remove our custom query var
+	unset( $args['wpm_oai_pmh'] ); // Remove our custom query var
+
+	// Every OAI-PMH argument is a single value; `from[]=x` is not valid.
+	if ( array_filter( $args, 'is_array' ) ) {
+		output_oai_error( 'badArgument', 'Arguments must not be repeated' );
+		if ( ! defined( 'WP_TESTS_DOMAIN' ) ) {
+			exit();
+		}
+		return;
+	}
 
 	try {
 		// Route to appropriate handler
@@ -127,8 +133,7 @@ function handle_oai_pmh_request() {
 				handle_list_records( $args );
 				break;
 		}
-	} catch ( \Exception $e ) {
-		error_log( 'OAI-PMH Error: ' . $e->getMessage() );
+	} catch ( \Throwable $e ) {
 		output_oai_error( 'badArgument', 'Internal server error' );
 	}
 
@@ -193,8 +198,10 @@ function output_oai_error( $code, $message = '' ) {
  * Get the base URL for OAI-PMH requests
  */
 function get_oai_base_url() {
-	$base_url = home_url( '/oai-pmh/' );
-	return $base_url;
+	if ( ! get_option( 'permalink_structure' ) ) {
+		return home_url( '/?wpm_oai_pmh=1' );
+	}
+	return home_url( '/oai-pmh/' );
 }
 
 /**
@@ -204,7 +211,7 @@ function handle_identify( $args ) {
 	// Check for illegal arguments
 	$allowed_args = [ 'verb' ];
 	foreach ( $args as $key => $value ) {
-		if ( ! in_array( $key, $allowed_args ) ) {
+		if ( ! in_array( $key, $allowed_args, true ) ) {
 			output_oai_error( 'badArgument', "Illegal argument: $key" );
 			return;
 		}
@@ -244,7 +251,7 @@ function handle_identify( $args ) {
 function handle_list_metadata_formats( $args ) {
 	$allowed_args = [ 'verb', 'identifier' ];
 	foreach ( $args as $key => $value ) {
-		if ( ! in_array( $key, $allowed_args ) ) {
+		if ( ! in_array( $key, $allowed_args, true ) ) {
 			output_oai_error( 'badArgument', "Illegal argument: $key" );
 			return;
 		}
@@ -280,7 +287,7 @@ function handle_list_metadata_formats( $args ) {
 function handle_list_sets( $args ) {
 	$allowed_args = [ 'verb', 'resumptionToken' ];
 	foreach ( $args as $key => $value ) {
-		if ( ! in_array( $key, $allowed_args ) ) {
+		if ( ! in_array( $key, $allowed_args, true ) ) {
 			output_oai_error( 'badArgument', "Illegal argument: $key" );
 			return;
 		}
@@ -361,7 +368,7 @@ function handle_get_record( $args ) {
 
 	// Check for illegal arguments
 	foreach ( $args as $key => $value ) {
-		if ( ! in_array( $key, $allowed_args ) ) {
+		if ( ! in_array( $key, $allowed_args, true ) ) {
 			output_oai_error( 'badArgument', "Illegal argument: $key" );
 			return;
 		}
@@ -450,7 +457,7 @@ function handle_list_identifiers( $args ) {
 
 	// Check for illegal arguments
 	foreach ( $args as $key => $value ) {
-		if ( ! in_array( $key, $allowed_args ) ) {
+		if ( ! in_array( $key, $allowed_args, true ) ) {
 			output_oai_error( 'badArgument', "Illegal argument: $key" );
 			return;
 		}
@@ -572,7 +579,7 @@ function handle_list_records( $args ) {
 
 	// Check for illegal arguments
 	foreach ( $args as $key => $value ) {
-		if ( ! in_array( $key, $allowed_args ) ) {
+		if ( ! in_array( $key, $allowed_args, true ) ) {
 			output_oai_error( 'badArgument', "Illegal argument: $key" );
 			return;
 		}
@@ -658,16 +665,17 @@ function get_oai_posts( $args ) {
 		'posts_per_page' => -1,
 		'orderby'        => 'modified',
 		'order'          => 'ASC',
+		// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- looks up objects or collections by a value kept in post meta.
 		'meta_query'     => [
 			'relation' => 'OR',
 			[
-				'key'     => 'include_oai_pmh',
+				'key'     => 'wpm_include_oai_pmh',
 				'value'   => true,
 				'type'    => 'BOOLEAN',
 				'compare' => '=',
 			],
 			[
-				'key'     => 'include_oai_pmh',
+				'key'     => 'wpm_include_oai_pmh',
 				'compare' => 'NOT EXISTS',
 			],
 		],
@@ -712,6 +720,7 @@ function get_oai_posts( $args ) {
 					true
 				);
 				if ( $collection_term_id ) {
+					// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- collections are a taxonomy.
 					$query_args['tax_query'] = [
 						[
 							'taxonomy'         => WPM_PREFIX . 'collection_tax',
@@ -787,17 +796,22 @@ function get_post_by_oai_identifier( $identifier ): \WP_Post|null|\WP_Error {
 
 		if ( $mappings->identifier['field'] === 'wp_post_id' ) {
 			$post = get_post( intval( $search_identifier ) );
+			if ( ! $post || 'publish' !== $post->post_status || $kind->type_name !== $post->post_type ) {
+				continue;
+			}
 		} else {
 			$args  = [
 				'post_type'    => $kind->type_name,
 				'post_status'  => 'publish',
+				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- looks up objects or collections by a value kept in post meta.
 				'meta_key'     => $mappings->identifier['field'],
+				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- looks up objects or collections by a value kept in post meta.
 				'meta_value'   => $search_identifier,
 				'meta_compare' => '=',
 			];
 			$posts = get_posts( $args );
 			if ( count( $posts ) === 0 ) {
-				return new \WP_Error( 'oai_pmh_no_post', __( 'No post found for identifier', 'wp-museum' ) );
+				continue; // It may belong to one of the other kinds.
 			}
 			if ( count( $posts ) > 1 ) {
 				return new \WP_Error( 'oai_pmh_multiple_posts', __( 'Multiple posts found for identifier', 'wp-museum' ) );
@@ -809,7 +823,7 @@ function get_post_by_oai_identifier( $identifier ): \WP_Post|null|\WP_Error {
 		if ( $post ) {
 			// Check if the post is set to be included in OAI-PMH
 			// Default to true if meta doesn't exist
-			$meta = get_post_meta( $post->ID, 'include_oai_pmh', false );
+			$meta = get_post_meta( $post->ID, 'wpm_include_oai_pmh', false );
 			if ( count( $meta ) === 0 ) {
 				$include_oai_pmh = true;
 			} else {
@@ -891,7 +905,9 @@ function output_header( $post ) {
 		$collection_post = get_posts(
 			[
 				'post_type'      => WPM_PREFIX . 'collection',
+				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- looks up objects or collections by a value kept in post meta.
 				'meta_key'       => WPM_PREFIX . 'collection_term_id',
+				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- looks up objects or collections by a value kept in post meta.
 				'meta_value'     => $term->term_id,
 				'posts_per_page' => 1,
 			]
@@ -934,6 +950,7 @@ function output_metadata( $post ) {
 	}
 
 	$mappings = $kind->get_oai_pmh_mappings();
+	$fields   = get_mobject_fields( $kind->kind_id );
 
 	echo '    <metadata>' . "\n";
 	echo '      <oai_dc:dc xmlns:oai_dc="http://www.openarchives.org/OAI/2.0/oai_dc/"' .
@@ -975,6 +992,10 @@ function output_metadata( $post ) {
 
 			if ( ! empty( $mapping['staticValue'] ) ) {
 				$value = $mapping['staticValue'];
+			} elseif ( isset( $fields[ $mapping['field'] ] ) && ! $fields[ $mapping['field'] ]->public ) {
+				// The feed is public, so a non-public field stays out of it even
+				// if it has been mapped.
+				$value = '';
 			} elseif ( ! empty( $mapping['field'] ) ) {
 				$value = get_post_meta( $post->ID, $mapping['field'], true );
 				if ( empty( $value ) ) {
@@ -1063,7 +1084,7 @@ function validate_oai_date( $date ) {
  */
 function get_default_oai_identifier_prefix() {
 	$site_url   = get_site_url();
-	$parsed_url = parse_url( $site_url );
+	$parsed_url = wp_parse_url( $site_url );
 
 	if ( ! $parsed_url || ! isset( $parsed_url['host'] ) ) {
 		return 'site';

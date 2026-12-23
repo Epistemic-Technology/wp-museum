@@ -14,6 +14,8 @@ namespace MikeThicke\WPMuseum;
 
 defined( 'ABSPATH' ) || exit;
 
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.NoCaching -- clients are read only on the settings screen and when one registers, and a cached list could let a blocked client through.
+
 /**
  * Class representing a remote museum client.
  */
@@ -87,10 +89,6 @@ class RemoteClient {
 	public static function get_all_clients() {
 		global $wpdb;
 
-		$client_array = wp_cache_get( 'all_museum_remote_clients', CACHE_GROUP );
-		if ( $client_array ) {
-			return $client_array;
-		}
 		$client_array = [];
 
 		$wpdb->show_errors = DB_SHOW_ERRORS;
@@ -105,7 +103,6 @@ class RemoteClient {
 				$client_array[] = self::from_database( $result );
 			}
 		}
-		wp_cache_add( 'all_museum_remote_clients', $client_array, CACHE_GROUP );
 		return $client_array;
 	}
 
@@ -132,11 +129,6 @@ class RemoteClient {
 	public static function from_client_id( $client_id ) {
 		global $wpdb;
 
-		$instance = wp_cache_get( 'remote_client_from_client_id_' . $client_id, CACHE_GROUP );
-		if ( $instance ) {
-			return $instance;
-		}
-
 		$wpdb->show_errors = DB_SHOW_ERRORS;
 		$table_name        = $wpdb->prefix . WPM_PREFIX . 'remote_clients';
 
@@ -149,7 +141,6 @@ class RemoteClient {
 		);
 		if ( ! is_null( $results ) && count( $results ) === 1 ) {
 			$instance = self::from_database( $results[0] );
-			wp_cache_add( 'remote_client_from_client_id_' . $client_id, $instance, CACHE_GROUP );
 			return $instance;
 		}
 		return false;
@@ -164,11 +155,6 @@ class RemoteClient {
 	 */
 	public static function from_uuid( $uuid ) {
 		global $wpdb;
-
-		$instance = wp_cache_get( 'remote_client_from_uuid_' . $uuid, CACHE_GROUP );
-		if ( $instance ) {
-			return $instance;
-		}
 
 		$wpdb->show_errors = DB_SHOW_ERRORS;
 		$table_name        = $wpdb->prefix . WPM_PREFIX . 'remote_clients';
@@ -187,7 +173,6 @@ class RemoteClient {
 			$instance->uuid = $uuid;
 		}
 
-		wp_cache_add( 'remote_client_from_uuid_' . $uuid, $instance, CACHE_GROUP );
 		return $instance;
 	}
 

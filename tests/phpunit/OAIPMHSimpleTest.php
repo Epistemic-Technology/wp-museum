@@ -122,6 +122,7 @@ class OAIPMHSimpleTest extends WP_Museum_Test_Case
      */
     public function test_oai_base_url()
     {
+        $this->set_permalink_structure('/%postname%/');
         $base_url = \MikeThicke\WPMuseum\get_oai_base_url();
 
         $this->assertIsString($base_url);

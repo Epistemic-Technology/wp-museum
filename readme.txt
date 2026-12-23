@@ -2,79 +2,116 @@
 Contributors: mikethicke
 Tags: museum, collection, gallery, archive, catalog
 Requires at least: 6.9
-Tested up to: 6.9.4
+Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 0.8.0
+Stable tag: 0.10.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-A full-featured museum management system for WordPress. Catalog objects, build collections, and display them with blocks.
+Catalogue museum objects with your own fields and image galleries, group them into collections, and show and search them with blocks.
 
 == Description ==
 
-Museum for WordPress is a full-featured museum management system built directly into WordPress. It lets curators and administrators catalog museum objects with custom fields and image galleries, organize them into hierarchical collections, and embed objects and collections throughout the site using Gutenberg blocks.
+Museum for WordPress turns your site into a museum catalogue. Describe each kind of object you hold with the fields you need, attach images, group objects into collections, and publish them with blocks that follow your theme.
 
-**Features**
+It was developed with the University of Toronto Scientific Instruments Collection, and suits museums, university collections, archives and private collectors.
 
-* Define custom **object kinds** (e.g. artifacts, specimens, instruments) with per-kind custom fields.
-* Per-object **image galleries** with a primary image and unlimited additional images.
-* **Collections** with hierarchical parent/child relationships and a dedicated custom taxonomy.
-* A rich set of **Gutenberg blocks**:
-  * Basic search, advanced search, embedded search
-  * Object gallery, object image, collection objects
-  * Object meta / infobox (dynamically generated from field definitions)
-  * Collection main navigation
-* **REST API** (namespace `wp-museum/v1`) for objects, collections, object kinds, custom fields, and image attachments.
-* **Museum Remote** companion plugin lets other WordPress sites embed collections from a central museum site.
-* **Capability-based security** — custom roles and capabilities control access to museum features independently of standard post permissions.
-* Fully internationalizable (`wp-museum` text domain, `languages/` path).
+= Catalogue =
 
-**Requirements**
+* Define **object kinds** (artifacts, specimens, instruments and so on), each with its own fields: text, dates, measurements, choices, yes/no flags and links.
+* Decide which fields visitors can see and which are for staff only.
+* Add an **image gallery** to each object.
+* Generate **catalogue numbers** automatically, with a prefix and padding.
+* Record the parts of an object as **child objects**.
+* See missing information, missing images and duplicate catalogue numbers on the **dashboard**.
 
-* WordPress 6.9 or later
-* PHP 8.2 or later
+= Publish =
+
+* Group objects into **collections**, nested as deeply as you like.
+* Add blocks for basic, advanced and embedded **search**.
+* Feature an object with the **Object Image**, **Object Gallery** and **Object Infobox** blocks.
+* Show collections with the **Collection**, **Collection Objects**, **Collection Main Navigation** and **Featured Collection** blocks.
+
+= Share =
+
+* Export objects as **CSV**, and copy object kinds between sites as JSON.
+* Read published objects and collections through a **REST API**.
+* Publish an optional **OAI-PMH** feed in Dublin Core for libraries and aggregators.
+
+The plugin doesn't contact any outside service or track anyone.
+
+[Documentation](https://epistemic-technology.github.io/wp-museum/) | [Source code and issues](https://github.com/Epistemic-Technology/wp-museum)
 
 == Installation ==
 
-1. Upload the plugin zip through **Plugins → Add New → Upload Plugin**, or extract it into `wp-content/plugins/`.
-2. Activate **Museum for WordPress** through the **Plugins** menu.
-3. Visit **Museum → Object Kinds** to define your first object type and its custom fields.
-4. Create collections via **Collections**, then start cataloging objects from the custom post type sidebar.
-5. Use the Museum blocks in the block editor to display objects and collections anywhere on your site.
+1. In your WordPress admin, go to **Plugins > Add New**, search for the plugin, then install and activate it.
+2. Go to **Museum Administration > Objects**. A starter kind called *Object* is already there. Change its fields, or click **Add New Object Type**.
+3. Create a collection under **Collections > Add New**.
+4. Add objects from the kind's own menu, and tick their collections in the sidebar.
+5. Create a page and add a **Basic Search** block so visitors can find them.
 
 == Frequently Asked Questions ==
 
-= How do I define what fields a museum object has? =
+= Does it work with my theme? =
 
-Object kinds and their fields are configured from the **Museum → Object Kinds** admin screen. Each kind can have any number of custom fields (text, number, select, etc.), and fields propagate automatically into the admin UI, the REST API, and the object display blocks.
+It uses your theme's own templates and styles, and works with block themes and classic themes. Colours, gallery position and other details can be adjusted in the Customizer.
 
-= Can I share collections across multiple sites? =
+= Who can add and edit objects? =
 
-Yes — install the **Museum Remote** companion plugin on the consuming site. It pulls collections and objects from your central Museum for WordPress site over the WordPress REST API.
+Administrators and editors can do everything with objects and collections. Authors can edit but not publish. Objects have their own capabilities, so you can create a role that catalogues objects without access to your pages. Only administrators can change object kinds and settings.
 
-= Does it support multilingual content? =
+= Can visitors see everything I record? =
 
-The plugin is fully translation-ready (text domain `wp-museum`). Full multilingual object content is on the roadmap pending Gutenberg Phase 4.
+No. Visitors see published objects, and only the fields you mark as public.
 
-= Where is the source code? =
+= Can I import objects from a spreadsheet? =
 
-https://github.com/mikethicke/wp-museum
+Not yet. You can export to CSV, and add objects from other systems through the WordPress REST API.
+
+= What happens to my data if I remove the plugin? =
+
+It stays in your database, unless you tick **Delete all museum data on uninstall** under **Museum Administration > General** before deleting the plugin.
+
+= What does the OAI-PMH feed make public? =
+
+It is off until you turn it on. It then lists published objects and their public fields, and includes the site's administration email address, which the protocol requires.
+
+= Where is the source code for the compiled JavaScript? =
+
+The JavaScript and CSS in the `react` folder are built from TypeScript and Sass with `@wordpress/scripts`. The source and build instructions are at https://github.com/Epistemic-Technology/wp-museum
+
+== Screenshots ==
+
+1. An object's page, with its collections, fields and image gallery.
+2. A collection's page, with a searchable list of its objects.
+3. The Basic Search block.
+4. Setting up a kind of object and its fields.
+5. Cataloguing an object in the block editor.
 
 == Changelog ==
 
-= 0.8.0 =
-* First release submitted to the WordPress.org plugin directory.
-* Relicensed under GPLv2-or-later.
-* Security hardening: ABSPATH guards across all plugin PHP files; output escaping and input sanitization for admin-side migration flows.
-* React-based quick-browse system for collection editors.
-* Sidebar widgets for collection navigation.
+= 0.10.0 =
+* Security: drafts, private objects and unpublished collections can no longer be read through the REST API or the OAI-PMH feed. Non-public fields can no longer be searched by visitors or appear in the feed.
+* The OAI-PMH feed is now a setting. It stays on for sites that are upgrading and is off for new ones.
+* Renaming an object kind or field no longer disconnects existing objects from their data.
+* The search, collection and navigation blocks are rendered on the server, so they load faster and work without JavaScript.
+* Advanced search can find objects by a range of dates.
+* "Include Sub Collections" now works.
+* Deleting the plugin removes all museum data, if you have asked it to.
+* Options and settings now have the plugin's prefix. Existing ones are converted automatically.
+* Objects added at the same moment are no longer repeated or left out between pages of results.
+* Field values can be saved through the REST API with an application password.
+* The blocks work in the WordPress 7.2 editor.
+* Removed the unfinished CSV import, and settings that had no effect.
+* Tested with WordPress 7.2.
 
-= 0.7.x =
-* JSON import/export of museum object kinds.
-* Default object kind for new installations.
-* Administrator-authored documentation for contributors.
+= 0.9.0 =
+* OAI-PMH feed, dashboard health checks and quick actions.
+
+= 0.8.0 =
+* Relicensed under GPLv2 or later. Security hardening and sidebar widgets.
 
 == Upgrade Notice ==
 
-= 0.8.0 =
-First public release. Review the new admin capabilities after upgrade.
+= 0.10.0 =
+Security release: unpublished objects could be read through the REST API. Please update.

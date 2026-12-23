@@ -67,7 +67,8 @@ const EmbeddedSearchEdit = ( props: EmbeddedSearchEditProps ) => {
 
 	const blockProps = useBlockProps({
 		className: 'wpm-embedded-search-block',
-		style: { maxWidth: `${maxWidth}%` }
+		// At 100% the theme's own content width applies.
+		style: maxWidth < 100 ? { maxWidth: `${maxWidth}%` } : {}
 	});
 
 	return (
@@ -101,7 +102,7 @@ const EmbeddedSearchEdit = ( props: EmbeddedSearchEditProps ) => {
 					     min/max/step/initialPosition, but the working code passes
 					     string literals; cast to preserve behavior. */ }
 					<RangeControl
-						label = { __( 'Max Width (%)' ) }
+						label = { __( 'Max Width (%)', 'wp-museum' ) }
 						value = { maxWidth }
 						min   = { '0' as any }
 						max   = { '100' as any }
@@ -114,7 +115,7 @@ const EmbeddedSearchEdit = ( props: EmbeddedSearchEditProps ) => {
 				</PanelRow>
 				<PanelRow>
 					<CheckboxControl
-						label = { __( 'Show title toggle' ) }
+						label = { __( 'Show title toggle', 'wp-museum' ) }
 						checked = { showTitleToggle }
 						onChange = { val => setAttributes( { showTitleToggle: val } ) }
 					/>

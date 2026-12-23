@@ -11,7 +11,8 @@ import {
 
 import {
 	InspectorControls,
-	RichText
+	RichText,
+	useBlockProps
 } from '@wordpress/block-editor'
 
 import { __ } from "@wordpress/i18n";
@@ -426,7 +427,7 @@ class ObjectGrid extends Component<ObjectGridProps, ObjectGridState> {
 							className          = 'title-text-field'
 							value              = { title } 
 							onChange           = { ( content ) => setAttributes( { title : content } ) } 
-							placeholder        = { __( 'Enter title...' ) } 
+							placeholder        = { __( 'Enter title...', 'wp-museum' ) } 
 						/>
 					}
 					{ imageTable }
@@ -440,7 +441,7 @@ class ObjectGrid extends Component<ObjectGridProps, ObjectGridState> {
 								value              = { captionText } 
 								allowedFormats     = { [ 'core/bold', 'core/italic', 'core/link' ] } 
 								onChange           = { ( content ) => setAttributes( { captionText : content } ) } 
-								placeholder        = { __( 'Enter caption...' ) } 
+								placeholder        = { __( 'Enter caption...', 'wp-museum' ) } 
 							/>
 						</div>
 					}
@@ -451,4 +452,13 @@ class ObjectGrid extends Component<ObjectGridProps, ObjectGridState> {
 }
 
 
-export default ObjectGrid
+/**
+ * Hooks can't be called from a class component, so the block wrapper is here.
+ */
+const ObjectGridEdit = ( props: ObjectGridProps ) => (
+	<div { ...useBlockProps() }>
+		<ObjectGrid { ...props } />
+	</div>
+);
+
+export default ObjectGridEdit;

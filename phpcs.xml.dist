@@ -2,6 +2,9 @@
 
 <ruleset name="WordPress Coding Standards for WordPress Museum Plugin">
 	<description>Sniffs for WordPress plugins, with minor for WP-Museum</description>
+	<file>wp-museum.php</file>
+	<file>src</file>
+
 	<!-- Only check .php files -->
     <arg name="extensions" value="php"/>
 
@@ -43,14 +46,6 @@
 		Should revisit this exclusion at some point.
 		-->
 		<exclude name="WordPress.Security.NonceVerification.Recommended"/>
-	</rule>
-	<rule ref="Generic.PHP.DisallowShortOpenTag.EchoFound">
-		<!-- This rule flags idiomatic uses of the short echo tag. -->
-		<exclude name="Generic.PHP.DisallowShortOpenTag.EchoFound"/>
-	</rule>
-	<rule ref="Squiz.PHP.EmbeddedPhp.ShortOpenEchoNoSemicolon">
-		<!-- Omitting semicolons for short echo tags is accepted practice. -->
-		<exclude name="Squiz.PHP.EmbeddedPhp.ShortOpenEchoNoSemicolon"/>
 	</rule>
 	<rule ref="WordPress.WP.AlternativeFunctions">
 		<!-- WP_Filesystem functions aren't suitable for this project-->

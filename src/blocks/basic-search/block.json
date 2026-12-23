@@ -1,6 +1,6 @@
 {
     "$schema": "https://schemas.wp.org/trunk/block.json",
-	"apiVersion": 2,
+	"apiVersion": 3,
     "name": "wp-museum/basic-search",
     "title": "Basic Search",
     "description": "A block that allows users to search for objects in the collection.",

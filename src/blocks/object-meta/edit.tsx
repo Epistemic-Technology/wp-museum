@@ -400,8 +400,13 @@ const ObjectMetaEdit = (props: ObjectMetaEditProps) => {
       return sequence;
     };
 
+    // Inputs inside an editable canvas also report isContentEditable, so look
+    // at the element's own attribute.
+    const isTextBlock = (el: HTMLElement) =>
+      el.getAttribute("contenteditable") === "true";
+
     const moveCaretToEnd = (el: HTMLElement) => {
-      if (!el.isContentEditable) return;
+      if (!isTextBlock(el)) return;
       const range = doc.createRange();
       range.selectNodeContents(el);
       range.collapse(false);
@@ -421,9 +426,19 @@ const ObjectMetaEdit = (props: ObjectMetaEditProps) => {
       const focusables = getFocusSequence();
       if (focusables.length === 0) return;
 
-      const currentIndex = focusables.indexOf(
-        doc.activeElement as HTMLElement,
-      );
+      // While text is being edited, WordPress 7.2 can make the whole canvas
+      // one editable element and focus that, so only the caret shows which
+      // block the user is in.
+      let currentIndex = focusables.indexOf(doc.activeElement as HTMLElement);
+      if (currentIndex === -1) {
+        const active = doc.activeElement as HTMLElement | null;
+        const caret = doc.defaultView?.getSelection()?.anchorNode;
+        if (caret && active?.isContentEditable && active.contains(container)) {
+          currentIndex = focusables.findIndex(
+            (el) => isTextBlock(el) && el.contains(caret),
+          );
+        }
+      }
       if (currentIndex === -1) return;
 
       const nextIndex = event.shiftKey ? currentIndex - 1 : currentIndex + 1;

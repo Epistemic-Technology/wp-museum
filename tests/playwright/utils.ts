@@ -1,5 +1,5 @@
 import { expect } from "@playwright/test";
-import type { Locator, Page } from "@playwright/test";
+import type { FrameLocator, Locator, Page } from "@playwright/test";
 
 /**
  * Utility functions for WordPress Playwright tests
@@ -39,7 +39,6 @@ interface ObjectKindData {
   labelPlural?: string;
   description?: string;
   slug?: string;
-  categorized?: boolean;
   fields?: ObjectKindFieldData[];
 }
 
@@ -363,6 +362,9 @@ async function setupMuseumTest(
  * @throws {Error} If navigation or deletion operations fail
  */
 async function deleteAllObjectKinds(page: Page): Promise<void> {
+  // Kinds that still have objects can't be deleted.
+  await deleteAllMuseumPosts(page);
+
   // Navigate to Museum Administration > Objects
   await page.goto("/wp-admin/admin.php?page=wpm-react-admin-objects");
   await page.waitForLoadState("domcontentloaded");
@@ -372,6 +374,9 @@ async function deleteAllObjectKinds(page: Page): Promise<void> {
     ".museum-admin-main, #wpm-react-admin-app-container-objects",
     { timeout: 10000 },
   );
+
+  // An empty list may only mean that the kinds haven't arrived yet.
+  await page.waitForLoadState("networkidle");
 
   // Set up dialog handler to automatically accept deletion confirmations
   // Remove any existing dialog handlers to avoid conflicts
@@ -396,19 +401,22 @@ async function deleteAllObjectKinds(page: Page): Promise<void> {
     if (attempt >= maxAttempts) {
       throw new Error(
         `deleteAllObjectKinds: ${deleteButtonCount} kind(s) could not be deleted after ${maxAttempts} attempts. ` +
-          "Kinds with associated posts (including auto-drafts) cannot be deleted — " +
+          "Kinds with associated posts cannot be deleted — " +
           "call deleteAllObjectsOfType() for each kind's post type first.",
       );
     }
 
-    // Click the first Delete button
+    // Click the first Delete button, and wait for the server and the list.
+    const saved = page.waitForResponse(
+      (response) =>
+        response.url().includes("mobject_kinds") &&
+        response.request().method() === "POST",
+    );
     await deleteButtons.first().click();
-
-    // Wait for deletion to process
-    await page.waitForTimeout(200);
-
-    // Wait for DOM to update
-    await page.waitForLoadState("domcontentloaded");
+    await saved;
+    await expect(deleteButtons)
+      .toHaveCount(deleteButtonCount - 1)
+      .catch(() => {});
   }
 }
 
@@ -492,7 +500,6 @@ async function deleteAllObjectsOfType(
  * @param {string} kindData.labelPlural - Plural label for the kind
  * @param {string} kindData.description - Description of the kind
  * @param {string} kindData.slug - URL slug for the kind (auto-generated if not provided)
- * @param {boolean} kindData.categorized - Whether objects can be categorized
  * @param {Array} kindData.fields - Array of field definitions
  * @returns {Promise<void>}
  *
@@ -549,22 +556,10 @@ async function createObjectKind(
     await page.locator(".kind-description-textarea").fill(kindData.description);
   }
 
-  if (kindData.categorized) {
-    await page.locator(".kind-categorized-checkbox").check();
-  }
-
   // Add fields if provided
   if (kindData.fields && kindData.fields.length > 0) {
     for (const field of kindData.fields) {
-      await page.click('button:has-text("Add New Field")');
-      await page.waitForLoadState("domcontentloaded");
-      await page.waitForTimeout(500);
-
-      // Wait for the field accordion
-      await page.waitForSelector("[id^='field-accordion-']", {
-        timeout: 10000,
-      });
-      await page.waitForTimeout(500);
+      await addNewField(page);
 
       // Get the last field accordion (newly added)
       const fieldAccordion = page.locator("[id^='field-accordion-']").last();
@@ -810,96 +805,27 @@ async function createMuseumObject(
   // Take a screenshot for debugging
   await page.screenshot({ path: `debug-editor-${postType}.png` });
 
-  // Check if we're in classic or block editor with multiple detection methods
-  const blockEditorSelectors = [
-    ".block-editor-writing-flow",
-    ".edit-post-visual-editor",
-    ".block-editor-block-list__layout",
-    ".editor-post-title__input",
-  ];
-
-  let isBlockEditor = false;
-  for (const selector of blockEditorSelectors) {
-    try {
-      if (await page.locator(selector).isVisible({ timeout: 5000 })) {
-        isBlockEditor = true;
-        console.log(`Detected block editor using selector: ${selector}`);
-        break;
-      }
-    } catch (error) {
-      console.log(`Block editor selector ${selector} not found`);
-    }
-  }
-
-  // Wait for the editor to be ready by checking for key elements
-  if (isBlockEditor) {
-    // For block editor, wait for the title input to be ready
-    await page.waitForSelector(
-      ".editor-post-title__input, h1[aria-label='Add title']",
-      { timeout: 10000 },
-    );
-  } else {
-    // For classic editor, wait for the title input or post form
-    await page.waitForSelector("#title, input[name='post_title'], #poststuff", {
-      timeout: 10000,
-    });
-  }
+  // Objects use the block editor unless a plugin has switched it off.
+  const isBlockEditor = await page.evaluate(() =>
+    document.body.classList.contains("block-editor-page"),
+  );
 
   if (isBlockEditor) {
-    // Handle modals
     await dismissEditorModals(page);
-
-    // Add title with multiple selectors
-    const titleSelectors = [
-      ".editor-post-title__input",
-      'h1[aria-label="Add title"]',
-      ".wp-block-post-title",
-      'input[placeholder*="title"]',
-    ];
-
-    let titleInput: Locator | null = null;
-    for (const selector of titleSelectors) {
-      try {
-        titleInput = page.locator(selector);
-        await titleInput.waitFor({ state: "visible", timeout: 5000 });
-        break;
-      } catch (error) {
-      }
-    }
-
-    if (!titleInput) {
-      await page.screenshot({ path: "debug-no-title-input.png" });
-      throw new Error("Could not find title input in block editor");
-    }
-
-    await titleInput.fill(objectData.title);
+    const canvas = await editorCanvas(page);
+    await canvas.locator(".editor-post-title__input").fill(objectData.title);
 
     // Add content
-    const contentSelectors = [
-      ".wp-block-post-content > :first-child",
-      ".block-editor-block-list__layout",
-    ];
-
-    let contentArea: Locator | null = null;
-    for (const selector of contentSelectors) {
-      try {
-        contentArea = page.locator(selector);
-        await contentArea.waitFor({ state: "visible", timeout: 5000 });
-        break;
-      } catch (error) {
-      }
-    }
-
-    if (contentArea && objectData.content) {
-      await contentArea.click();
-      await contentArea.fill(objectData.content);
+    if (objectData.content) {
+      await canvas.locator('[data-type="core/paragraph"]').first().click();
+      await page.keyboard.type(objectData.content);
     }
 
     // Fill custom fields if metabox is present (block editor)
     if (objectData.fields) {
       for (const [fieldName, fieldValue] of Object.entries(objectData.fields)) {
         // Convert field name to slug format (e.g., \"Accession Number\" -> \"accession-number\")
-        const fieldSlug = fieldName.toLowerCase().replace(/\\s+/g, "-");
+        const fieldSlug = fieldName.toLowerCase().replace(/\s+/g, "-");
 
         // Try multiple selector patterns for the field
         const fieldSelectors = [
@@ -914,7 +840,7 @@ async function createMuseumObject(
         let fieldInput: Locator | null = null;
         for (const selector of fieldSelectors) {
           try {
-            fieldInput = page.locator(selector).first();
+            fieldInput = canvas.locator(selector).first();
             if (await fieldInput.isVisible({ timeout: 1000 })) {
               break;
             }
@@ -1059,6 +985,18 @@ async function createMuseumObject(
  * @returns {Promise<void>}
  */
 async function dismissEditorModals(page: Page): Promise<void> {
+  // The modals only appear once the editor has loaded.
+  await editorCanvas(page);
+
+  // WordPress may open these later still, over whatever the test does next.
+  const lateModal = page
+    .locator(".components-modal__frame")
+    .filter({ hasText: /choose a pattern|welcome to/i });
+  await page.removeLocatorHandler(lateModal).catch(() => {});
+  await page.addLocatorHandler(lateModal, async () => {
+    await lateModal.getByRole("button", { name: "Close" }).first().click();
+  });
+
   // Wait briefly for any modals to appear
   await page.waitForTimeout(1000);
 
@@ -1126,6 +1064,43 @@ async function dismissEditorModals(page: Page): Promise<void> {
 }
 
 /**
+ * Click "Add New Field" on the kind editor and wait for the server to add it.
+ *
+ * @param {import('@playwright/test').Page} page - Playwright page object
+ */
+async function addNewField(page: Page): Promise<void> {
+  const fields = page.locator("[id^='field-accordion-']");
+  const before = await fields.count();
+  await page.click('button:has-text("Add New Field")');
+  await expect(fields).toHaveCount(before + 1, { timeout: 15000 });
+}
+
+/**
+ * Where the block editor's content is.
+ *
+ * WordPress puts the content in an iframe when every block supports it, and
+ * directly in the page otherwise. Waits for the title to appear in either.
+ *
+ * @param {import('@playwright/test').Page} page - Playwright page object
+ * @returns {Promise<import('@playwright/test').Page|import('@playwright/test').FrameLocator>}
+ */
+async function editorCanvas(
+  page: Page,
+  timeout = 30000,
+): Promise<Page | FrameLocator> {
+  const frame = page.frameLocator('iframe[name="editor-canvas"]');
+  const framed = frame.locator(".editor-post-title__input");
+  const inPage = page.locator(".editor-post-title__input");
+  let canvas: Page | FrameLocator = page;
+  await expect(async () => {
+    if (await framed.isVisible()) canvas = frame;
+    else if (await inPage.isVisible()) canvas = page;
+    else throw new Error("The block editor has not loaded");
+  }).toPass({ timeout });
+  return canvas;
+}
+
+/**
  * Create a WordPress page with content
  *
  * @param {import('@playwright/test').Page} page - Playwright page object
@@ -1141,19 +1116,22 @@ async function createPage(
   await page.goto("/wp-admin/post-new.php?post_type=page");
   await page.waitForTimeout(2000);
 
-  const isBlockEditor = await page
-    .locator(".block-editor-writing-flow")
-    .isVisible({ timeout: 3000 });
+  const isBlockEditor = await page.evaluate(() =>
+    document.body.classList.contains("block-editor-page"),
+  );
 
   if (isBlockEditor) {
     await dismissEditorModals(page);
-    await page.waitForSelector(".editor-post-title__input", { timeout: 10000 });
-    await page.fill(".editor-post-title__input", pageData.title);
+    const canvas = await editorCanvas(page);
+    await canvas.locator(".editor-post-title__input").fill(pageData.title);
 
     if (pageData.content) {
-      await page.click(
-        ".block-editor-default-block-appender__content, .wp-block-post-content",
-      );
+      await canvas
+        .locator(
+          ".block-editor-default-block-appender__content, .wp-block-post-content",
+        )
+        .first()
+        .click();
       await page.keyboard.type(pageData.content);
     }
 
@@ -1176,7 +1154,7 @@ async function createPage(
         let fieldInput: Locator | null = null;
         for (const selector of fieldSelectors) {
           try {
-            fieldInput = page.locator(selector).first();
+            fieldInput = canvas.locator(selector).first();
             if (await fieldInput.isVisible({ timeout: 1000 })) {
               break;
             }
@@ -1319,7 +1297,11 @@ async function insertMuseumBlock(
   await blockButton.click();
 
   // Wait for block to be inserted
-  await page.waitForSelector(blockSelector, { timeout: 10000 });
+  const canvas = await editorCanvas(page);
+  await canvas
+    .locator(blockSelector)
+    .first()
+    .waitFor({ state: "visible", timeout: 10000 });
 }
 
 /**
@@ -1340,32 +1322,9 @@ async function createPageWithBlock(
   await page.goto("/wp-admin/post-new.php?post_type=page");
   await page.waitForTimeout(1500);
 
-  // Wait for editor to be fully loaded - try multiple selectors
-  try {
-    await page.waitForSelector(".block-editor-writing-flow", {
-      timeout: 10000,
-    });
-  } catch (error) {
-    console.log("Block editor not detected, checking for classic editor...");
-    // Check if we're in classic editor instead
-    const isClassic = await page
-      .locator("#post-body")
-      .isVisible({ timeout: 5000 });
-    if (isClassic) {
-      throw new Error(
-        "Classic editor detected - this function requires block editor",
-      );
-    }
-    throw error;
-  }
-
-  await page.waitForTimeout(1000);
-
   await dismissEditorModals(page);
-
-  // Wait for title input to be ready
-  await page.waitForSelector(".editor-post-title__input", { timeout: 10000 });
-  await page.fill(".editor-post-title__input", title);
+  const canvas = await editorCanvas(page);
+  await canvas.locator(".editor-post-title__input").fill(title);
 
   await insertMuseumBlock(page, blockName, blockSelector);
 
@@ -1396,6 +1355,8 @@ export {
   createSimpleObjectKind,
   createMuseumObject,
   dismissEditorModals,
+  editorCanvas,
+  addNewField,
   createPage,
   insertMuseumBlock,
   createPageWithBlock,

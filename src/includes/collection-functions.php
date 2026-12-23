@@ -28,6 +28,191 @@ function get_collections( $post_status = 'any' ) {
 }
 
 /**
+ * Build a tax_query clause selecting collections by wpm_collection_tag slug.
+ *
+ * Two slugs are special: `_all` matches everything (no clause at all), and
+ * `_untagged` matches collections that have no tag. The REST collections
+ * route and the collection-main-navigation block share this.
+ *
+ * @param string[] $tags Tag slugs, possibly including `_all` / `_untagged`.
+ * @return array|null A tax_query array, or null when no clause is needed.
+ */
+function collection_tag_tax_query( array $tags ): ?array {
+	$tags = array_values( array_filter( array_map( 'strval', $tags ), 'strlen' ) );
+	if ( empty( $tags ) || in_array( '_all', $tags, true ) ) {
+		return null;
+	}
+
+	$wants_untagged = in_array( '_untagged', $tags, true );
+	$tag_slugs      = array_values( array_diff( $tags, [ '_untagged' ] ) );
+
+	if ( ! $wants_untagged ) {
+		return [
+			[
+				'taxonomy' => 'wpm_collection_tag',
+				'field'    => 'slug',
+				'terms'    => $tag_slugs,
+			],
+		];
+	}
+
+	$all_terms = get_terms(
+		[
+			'taxonomy'   => 'wpm_collection_tag',
+			'hide_empty' => false,
+		]
+	);
+	$all_slugs = is_wp_error( $all_terms ) ? [] : wp_list_pluck( $all_terms, 'slug' );
+
+	$untagged_clause = [
+		'taxonomy' => 'wpm_collection_tag',
+		'field'    => 'slug',
+		'terms'    => $all_slugs,
+		'operator' => 'NOT IN',
+	];
+
+	if ( empty( $all_slugs ) ) {
+		// No tags exist at all, so every collection is untagged.
+		return null;
+	}
+
+	if ( empty( $tag_slugs ) ) {
+		return [ $untagged_clause ];
+	}
+
+	return [
+		'relation' => 'OR',
+		[
+			'taxonomy' => 'wpm_collection_tag',
+			'field'    => 'slug',
+			'terms'    => $tag_slugs,
+		],
+		$untagged_clause,
+	];
+}
+
+/**
+ * Published collections matching a set of wpm_collection_tag slugs.
+ *
+ * @param string[] $tags Tag slugs; see collection_tag_tax_query().
+ * @return \WP_Post[]
+ */
+function get_collections_by_tags( array $tags = [ '_all' ] ): array {
+	$args = [
+		'post_type'        => WPM_PREFIX . 'collection',
+		'post_status'      => 'publish',
+		'posts_per_page'   => -1,
+		'suppress_filters' => false,
+	];
+
+	$tax_query = collection_tag_tax_query( $tags );
+	if ( null !== $tax_query ) {
+		$args['tax_query'] = $tax_query; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
+	}
+
+	return get_posts( $args );
+}
+
+/**
+ * Order collections for a navigation tree.
+ *
+ * Sorts by menu_order first and then by $sort_by, then nests each collection
+ * under its parent, keeping siblings in sorted order. A collection whose
+ * parent is not in the list (eg. the parent did not match the tag filter) is
+ * shown at the top level.
+ *
+ * @param \WP_Post[] $collections Collections to arrange.
+ * @param string     $sort_by     'Alphabetical' | 'Date Created' | 'Date Uploaded'.
+ * @param string     $sort_order  'Ascending' | 'Descending'.
+ * @return array[] Each item is [ 'post' => \WP_Post, 'indent_level' => int ].
+ */
+function sort_collections_for_navigation( array $collections, string $sort_by = 'Alphabetical', string $sort_order = 'Descending' ): array {
+	$multiplier = ( 'Descending' === $sort_order ) ? -1 : 1;
+
+	usort(
+		$collections,
+		function ( $a, $b ) use ( $sort_by, $multiplier ) {
+			if ( (int) $a->menu_order !== (int) $b->menu_order ) {
+				return $multiplier * ( (int) $a->menu_order < (int) $b->menu_order ? -1 : 1 );
+			}
+			switch ( $sort_by ) {
+				case 'Alphabetical':
+					$cmp = strcasecmp( $a->post_title, $b->post_title );
+					break;
+				case 'Date Created':
+					$cmp = strcmp( (string) $a->post_date_gmt, (string) $b->post_date_gmt );
+					break;
+				case 'Date Uploaded':
+				case 'Date Updated':
+					$cmp = strcmp( (string) $a->post_modified_gmt, (string) $b->post_modified_gmt );
+					break;
+				default:
+					$cmp = 0;
+			}
+			return $multiplier * ( $cmp <=> 0 );
+		}
+	);
+
+	$ids   = array_map( fn( $c ) => (int) $c->ID, $collections );
+	$tree  = [];
+	$queue = [];
+	foreach ( $collections as $collection ) {
+		$parent = (int) $collection->post_parent;
+		if ( $parent && ! in_array( $parent, $ids, true ) ) {
+			$parent = 0;
+		}
+		$item = [
+			'post'         => $collection,
+			'indent_level' => 0,
+			'parent'       => $parent,
+		];
+		if ( 0 === $parent ) {
+			$tree[] = $item;
+		} else {
+			$queue[] = $item;
+		}
+	}
+
+	$placed_one = true;
+	while ( $placed_one && ! empty( $queue ) ) {
+		$placed_one = false;
+		$remaining  = [];
+		foreach ( $queue as $item ) {
+			$parent_index = null;
+			foreach ( $tree as $i => $placed ) {
+				if ( (int) $placed['post']->ID === $item['parent'] ) {
+					$parent_index = $i;
+					break;
+				}
+			}
+			if ( null === $parent_index ) {
+				$remaining[] = $item;
+				continue;
+			}
+			$placed_one           = true;
+			$item['indent_level'] = $tree[ $parent_index ]['indent_level'] + 1;
+			// Insert after the parent's existing descendants so siblings keep
+			// their sort order.
+			$insert_at = $parent_index + 1;
+			$count     = count( $tree );
+			while ( $insert_at < $count && $tree[ $insert_at ]['indent_level'] > $tree[ $parent_index ]['indent_level'] ) {
+				++$insert_at;
+			}
+			array_splice( $tree, $insert_at, 0, [ $item ] );
+		}
+		$queue = $remaining;
+	}
+
+	return array_map(
+		fn( $item ) => [
+			'post'         => $item['post'],
+			'indent_level' => $item['indent_level'],
+		],
+		$tree
+	);
+}
+
+/**
  * Gets a collection by its slug.
  *
  * @param string $slug The slug of the collection to retrieve.
@@ -43,12 +228,6 @@ function get_collection_by_slug( string $slug ): \WP_Post|false {
 			'name'        => $slug,
 		]
 	);
-	if ( count( $collections ) > 1 ) {
-		trigger_error(
-			'Multiple collections found with the same slug: ' . esc_html( $slug ),
-			E_USER_WARNING
-		);
-	}
 	return $collections ? $collections[0] : false;
 }
 
@@ -91,9 +270,9 @@ function query_associated_objects(
 		true
 	);
 
-	$auto_collection = get_post_meta( $post_id, 'auto_collection', true );
+	$auto_collection = get_post_meta( $post_id, 'wpm_auto_collection', true );
 	if ( $auto_collection ) {
-		$object_tags = get_post_meta( $post_id, 'object_tags', true );
+		$object_tags = get_post_meta( $post_id, 'wpm_object_tags', true );
 		if ( empty( $object_tags ) ) {
 			return null;
 		}
@@ -151,33 +330,16 @@ function query_associated_objects(
 		WPM_PREFIX . 'include_sub_collections',
 		true
 	);
-	if ( $include_sub_collections ) {
-		$sub_collections = get_posts(
-			[
-				'post_type'   => WPM_PREFIX . 'collection',
-				'post_parent' => $post_id,
-				'numberposts' => -1,
-			]
-		);
-		foreach ( $sub_collections as $sub_collection ) {
-			$sub_query = query_associated_objects(
-				$post_status,
-				$sub_collection->ID,
-				1
-			);
-			if ( ! is_null( $sub_query ) ) {
-				$sub_posts = $sub_query->posts;
-				foreach ( $sub_posts as $sub_post ) {
-					$sub_post_ids[] = $sub_post->ID;
-				}
-			}
-		}
+	if ( $include_sub_collections && $collection_term_id && ! $auto_collection ) {
+		// Collection terms are nested the same way as the collections.
+		$tax_query[0]['include_children'] = true;
 	}
 
 	$display_options = get_customizer_settings()[ WPM_PREFIX . 'collection_style' ];
 	if ( 1 === $show_all ) {
 		$collection_query = new \WP_Query(
 			[
+				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- collections are a taxonomy.
 				'tax_query'      => $tax_query,
 				'posts_per_page' => -1,
 				'post_status'    => $post_status,
@@ -185,7 +347,9 @@ function query_associated_objects(
 			]
 		);
 	} else {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only reads the address; nothing is saved.
 		if ( is_null( $page_num ) && isset( $_GET['page'] ) ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only reads the address; nothing is saved.
 			$page_num = intval( $_GET['page'] );
 		} else {
 			$page_num = get_query_var( 'page' );
@@ -193,6 +357,7 @@ function query_associated_objects(
 		$posts_per_page   = $display_options['posts_per_page'] ?? DEF_POSTS_PER_PAGE;
 		$collection_query = new \WP_Query(
 			[
+				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- collections are a taxonomy.
 				'tax_query'      => $tax_query,
 				'posts_per_page' => $posts_per_page,
 				'paged'          => $page_num,
@@ -264,6 +429,7 @@ function get_object_collections( $post_id ) {
 			'post_type'      => WPM_PREFIX . 'collection',
 			'post_status'    => 'publish',
 			'posts_per_page' => 1,
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- looks up objects or collections by a value kept in post meta.
 			'meta_query'     => [
 				[
 					'key'   => WPM_PREFIX . 'collection_term_id',
@@ -308,6 +474,7 @@ function get_collection_post_for_term( $term_id ) {
 			'post_type'      => WPM_PREFIX . 'collection',
 			'post_status'    => 'publish',
 			'posts_per_page' => 1,
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- looks up objects or collections by a value kept in post meta.
 			'meta_query'     => [
 				[
 					'key'   => WPM_PREFIX . 'collection_term_id',
@@ -323,26 +490,20 @@ function get_collection_post_for_term( $term_id ) {
 /**
  * Callback to redirect collection taxonomy term archives.
  *
- * If collection_override_taxonomy option is set, redirect collection taxonomy term
+ * If wpm_collection_override_taxonomy option is set, redirect collection taxonomy term
  * archives to the corresponding collection post instead.
  */
 function collection_redirect() {
-	global $wp_query;
-
-	// Check if we're on a collection taxonomy term archive
-	if (
-		is_null( $wp_query->queried_object ) ||
-		WPM_PREFIX . 'collection_tax' !== $wp_query->queried_object->taxonomy
-	) {
+	if ( ! is_tax( WPM_PREFIX . 'collection_tax' ) ) {
 		return;
 	}
 
 	// Check if the option to override taxonomy archives is enabled
-	if ( ! get_option( 'collection_override_taxonomy', false ) ) {
+	if ( ! get_option( 'wpm_collection_override_taxonomy', false ) ) {
 		return;
 	}
 
-	$collection_post = get_collection_post_for_term( $wp_query->queried_object->term_id );
+	$collection_post = get_collection_post_for_term( get_queried_object_id() );
 	if ( $collection_post ) {
 		wp_safe_redirect( get_permalink( $collection_post->ID ), 308 );
 		exit();

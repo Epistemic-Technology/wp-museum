@@ -63,7 +63,7 @@ export interface CollectionMainNavigationBlockAttributes {
 
 /**
  * Minimal shape of a WP core taxonomy term as returned from
- * /wp/v2/collection_tag.
+ * /wp/v2/wpm_collection_tag.
  */
 interface CollectionTagTerm {
 	slug: string;
@@ -128,7 +128,7 @@ const CollectionMainNavigationEdit = ( props: CollectionMainNavigationEditProps 
 	}
 
 	const updateTagList = () => {
-		apiFetch<CollectionTagTerm[]>( { path: `${wordPressRestBase}/collection_tag`} )
+		apiFetch<CollectionTagTerm[]>( { path: `${wordPressRestBase}/wpm_collection_tag`} )
 			.then( result => {
 				if ( Array.isArray( result ) ) {
 					const newTagList: Record<string, string> = {};
@@ -156,13 +156,13 @@ const CollectionMainNavigationEdit = ( props: CollectionMainNavigationEditProps 
 	const tagCheckboxes = [
 		<CheckboxControl
 			key      = 'tag-checkboxes-_all'
-			label    = { __('All') }
+			label    = { __('All', 'wp-museum') }
 			checked  = { tagChecked( '_all') }
 			onChange = { isChecked => checkTag( '_all', isChecked ) }
 		/>,
 		<CheckboxControl
 			key      = 'tag-checkboxes-_untagged'
-			label    = { __('Untagged') }
+			label    = { __('Untagged', 'wp-museum') }
 			checked  = { tagChecked( '_untagged' ) }
 			onChange = { isChecked => checkTag( '_untagged', isChecked ) }
 			disabled = { allTagChecked() }
@@ -189,30 +189,30 @@ const CollectionMainNavigationEdit = ( props: CollectionMainNavigationEditProps 
 		<>
 			<InspectorControls>
 				<PanelBody
-					title = { __( 'Tags' ) }
+					title = { __( 'Tags', 'wp-museum' ) }
 				>
 					{ tagCheckboxes }
 				</PanelBody>
 				<PanelBody
-					title = { __( 'Appearance' ) }
+					title = { __( 'Appearance', 'wp-museum' ) }
 				>
 					<CheckboxControl
-						label    = { __( 'Default font size' ) }
+						label    = { __( 'Default font size', 'wp-museum' ) }
 						checked  = { useDefaultFontSize }
 						onChange = { isChecked => setAttributes( { useDefaultFontSize: isChecked } ) }
 					/>
 					<TextControl
 						type     = 'number'
-						label    = { __( 'Font Size (em)' ) }
+						label    = { __( 'Font Size (em)', 'wp-museum' ) }
 						value    = { fontSize || '' }
 						min      = { 0.1 }
 						max      = { 10 }
 						disabled = { useDefaultFontSize }
 						onChange = { val => setAttributes( { fontSize: parseFloat( val ) } ) }
 					/>
-					<p>{ __( 'Font Color' ) }</p>
+					<p>{ __( 'Font Color', 'wp-museum' ) }</p>
 					<CheckboxControl
-						label    = { __( 'Default font color' ) }
+						label    = { __( 'Default font color', 'wp-museum' ) }
 						checked  = { useDefaultFontColor }
 						onChange = { isChecked => setAttributes( { useDefaultFontColor: isChecked } ) }
 					/>
@@ -221,9 +221,9 @@ const CollectionMainNavigationEdit = ( props: CollectionMainNavigationEditProps 
 						color            = { fontColor }
 						onChangeComplete = { ( val: { hex: string } ) => setAttributes( { fontColor: val.hex } ) }
 					/>
-					<p>{ __( 'Background Color' ) }</p>
+					<p>{ __( 'Background Color', 'wp-museum' ) }</p>
 					<CheckboxControl
-						label    = { __( 'Default background color' ) }
+						label    = { __( 'Default background color', 'wp-museum' ) }
 						checked  = { useDefaultBackgroundColor }
 						onChange = { isChecked => setAttributes( { useDefaultBackgroundColor: isChecked } ) }
 					/>
@@ -232,9 +232,9 @@ const CollectionMainNavigationEdit = ( props: CollectionMainNavigationEditProps 
 						color = { backgroundColor }
 						onChangeComplete = { ( val: { hex: string } ) => setAttributes( { backgroundColor: val.hex } ) }
 					/>
-					<p>{ __( 'Border Color' ) }</p>
+					<p>{ __( 'Border Color', 'wp-museum' ) }</p>
 					<CheckboxControl
-						label    = { __( 'Default border color' ) }
+						label    = { __( 'Default border color', 'wp-museum' ) }
 						checked  = { useDefaultBorderColor }
 						onChange = { isChecked => setAttributes( { useDefaultBorderColor: isChecked } ) }
 					/>
@@ -244,28 +244,28 @@ const CollectionMainNavigationEdit = ( props: CollectionMainNavigationEditProps 
 						onChangeComplete = { ( val: { hex: string } ) => setAttributes( { borderColor: val.hex } ) }
 					/>
 					<CheckboxControl
-						label    = { __( 'Default border width' ) }
+						label    = { __( 'Default border width', 'wp-museum' ) }
 						checked  = { useDefaultBorderWidth }
 						onChange = { isChecked => setAttributes( { useDefaultBorderWidth: isChecked } ) }
 					/>
 					<TextControl
 						disabled = { useDefaultBorderWidth }
 						type     = 'number'
-						label    = { __( 'Border Width (px)' ) }
+						label    = { __( 'Border Width (px)', 'wp-museum' ) }
 						value    = { borderWidth || '' }
 						min      = { 0.1 }
 						max      = { 10 }
 						onChange = { val => setAttributes( { borderWidth: parseFloat( val ) } ) }
 					/>
 					<CheckboxControl
-						label    = { __( 'Default vertical spacing' ) }
+						label    = { __( 'Default vertical spacing', 'wp-museum' ) }
 						checked  = { useDefaultVerticalSpacing }
 						onChange = { isChecked => setAttributes( { useDefaultVerticalSpacing: isChecked } ) }
 					/>
 					<TextControl
 						disabled = { useDefaultVerticalSpacing }
 						type     = 'number'
-						label    = { __( 'Vertical Spacing (em)' ) }
+						label    = { __( 'Vertical Spacing (em)', 'wp-museum' ) }
 						value    = { verticalSpacing || '' }
 						min      = { 0 }
 						max      = { 3 }

@@ -68,7 +68,7 @@ export interface CollectionsQueryParams {
 	/** Title match. */
 	post_title?: string;
 	/**
-	 * Comma-separated `collection_tag` slugs. Special values: `_all`
+	 * Comma-separated `wpm_collection_tag` slugs. Special values: `_all`
 	 * (bypass tag filtering), `_untagged` (collections with no tags,
 	 * OR-combined with other listed slugs).
 	 */

@@ -9,11 +9,13 @@ namespace MikeThicke\WPMuseum;
 
 defined( 'ABSPATH' ) || exit;
 
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- this file manages the plugin's own tables, which WordPress has no functions for. Lookups that repeat within a request are cached; the rest must read current data.
+
 /**
  * Checks whether site database schema is up-to-date and updates if not.
  */
 function db_version_check() {
-	$version = get_site_option( 'wpm_db_version' );
+	$version = get_option( 'wpm_db_version' );
 	if ( DB_VERSION !== $version ) {
 		create_mobject_kinds_table();
 		create_mobject_fields_table();
@@ -23,6 +25,16 @@ function db_version_check() {
 		// This allows tests to run the setup multiple times if needed
 		if ( ! defined( 'WP_TESTS_DOMAIN' ) ) {
 			update_option( 'wpm_db_version', DB_VERSION );
+			if ( $version ) {
+				// The OAI-PMH feed used to be always on. Leave it on for sites
+				// that may already be harvested; new sites opt in.
+				add_option( WPM_PREFIX . 'oai_pmh_enabled', true );
+				migrate_unprefixed_names();
+				request_rewrite_flush();
+			} else {
+				install_default_kind_if_empty();
+				request_rewrite_flush();
+			}
 		}
 	}
 }
@@ -75,7 +87,7 @@ function create_mobject_kinds_table() {
 		cat_id_prefix varchar(255) DEFAULT '',
 		cat_id_pad_length tinyint DEFAULT 0,
         PRIMARY KEY  (kind_id)
-    );";
+    ) {$wpdb->get_charset_collate()};";
 
 	require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 	dbDelta( $sql );
@@ -119,7 +131,7 @@ function create_mobject_fields_table() {
 		units varchar(255),
 		factors text,
         PRIMARY KEY  (field_id)
-    );";
+    ) {$wpdb->get_charset_collate()};";
 
 	require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 	dbDelta( $sql );
@@ -153,7 +165,7 @@ function create_remote_clients_table() {
 			registration_time DATETIME,
 			PRIMARY KEY (client_id),
 			UNIQUE KEY uuid (uuid)
-		);";
+		) {$wpdb->get_charset_collate()};";
 	require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 	dbDelta( $sql );
 }
@@ -329,23 +341,19 @@ function get_mobject_kinds() {
 function get_mobject_fields( $kind_id, $only_public = false ) {
 	global $wpdb;
 	$table_name = $wpdb->prefix . WPM_PREFIX . 'mobject_fields';
-	$fields     = wp_cache_get( 'get_mobject_fields' . $kind_id, CACHE_GROUP );
-	if ( ! $fields ) {
-		$results = $wpdb->get_results(
-			$wpdb->prepare(
-				'SELECT * FROM %i WHERE kind_id=%s ORDER BY display_order',
-				$table_name,
-				$kind_id
-			)
-		);
-		$fields  = [];
-		foreach ( $results as $result ) {
-			$new_field = MObjectField::from_database( $result );
-			if ( ! $only_public || $new_field->public ) {
-				$fields[ $new_field->slug ] = $new_field;
-			}
+	$results    = $wpdb->get_results(
+		$wpdb->prepare(
+			'SELECT * FROM %i WHERE kind_id=%s ORDER BY display_order',
+			$table_name,
+			$kind_id
+		)
+	);
+	$fields     = [];
+	foreach ( $results as $result ) {
+		$new_field = MObjectField::from_database( $result );
+		if ( ! $only_public || $new_field->public ) {
+			$fields[ $new_field->slug ] = $new_field;
 		}
-		wp_cache_add( 'get_mobject_fields', $fields, CACHE_GROUP );
 	}
 	return $fields;
 }
@@ -405,25 +413,6 @@ function update_kind( $kind_id, $data ) {
 }
 
 /**
- * Delete museum object kind from database.
- *
- * @param string/int $kind_id The object kind to be deleted.
- *
- * @return bool True if delete is successful.
- */
-function delete_kind( $kind_id ) {
-	global $wpdb;
-	$table_name = $wpdb->prefix . WPM_PREFIX . 'mobject_kinds';
-	$result     = $wpdb->delete( $table_name, [ 'kind_id' => $kind_id ] );
-	if ( $result > 0 ) {
-		$table_name = $wpdb->prefix . WPM_PREFIX . 'mobject_fields';
-		$result     = $wpdb->delete( $table_name, [ 'kind_id' => $kind_id ] );
-		return true;
-	}
-	return false;
-}
-
-/**
  * Create new museum object kind.
  *
  * @param [field=>value] $data Associative array of options for the object.
@@ -446,7 +435,7 @@ function new_kind( $data ) {
 		$wpdb->prepare(
 			'SELECT type_name FROM %i WHERE type_name LIKE %s',
 			$table_name,
-			'%' . $wpdb->esc_like( $type_name ) . '%'
+			$wpdb->esc_like( $type_name ) . '%'
 		)
 	);
 	if ( 0 < count( $results ) ) {

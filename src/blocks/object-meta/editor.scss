@@ -1,3 +1,9 @@
+// The editor canvas doesn't have the admin's own form styles.
+.wp-block-wp-museum-object-meta-block,
+.wp-block-wp-museum-object-meta-block * {
+  box-sizing: border-box;
+}
+
 .object-meta-block {
   .object-meta-fields-container {
     font-family:

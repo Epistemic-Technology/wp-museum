@@ -10,49 +10,15 @@ namespace MikeThicke\WPMuseum;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Checks if a cross-origin request to the rest api is authorized.
- *
- * This returns true under the following conditions:
- *     - The request is not cross-site OR
- *     - The request is cross-site AND remote requests are allowed AND
- *         - The request comes from a registered remote site that isn't blocked OR
- *         - Unregistered requests are allowed and the URL is not blocked.
- *
- * @param WP_REST_Request $request The REST request.
- *
- * @return bool True if the request is authorized.
- */
-function rest_request_authorized( $request ) {
-	if ( ! get_option( 'allow_remote_requests' ) ) {
-		return false;
-	}
-	if ( ! origin_authorized() ) {
-		return false;
-	}
-	if ( get_option( 'allow_unregistered_requests' ) ) {
-		return true;
-	}
-	$uuid = $request->get_param( 'uuid' );
-	if ( empty( $uuid ) ) {
-		return false;
-	}
-	$client = RemoteClient::from_uuid( $uuid );
-	if ( is_null( $client->client_id ) || $client->blocked ) {
-		return false;
-	}
-	return true;
-}
-
-/**
  * Checks if the origin domain is authorized to make REST requests.
  *
  * @param string|null $origin The url of the origin, or null to use $_SERVER['HTTP_ORIGIN'].
  */
 function origin_authorized( $origin = null ) {
-	if ( ! get_option( 'allow_remote_requests' ) ) {
+	if ( ! get_option( 'wpm_allow_remote_requests' ) ) {
 		return false;
 	}
-	$rest_authorized_domains = get_option( 'rest_authorized_domains' );
+	$rest_authorized_domains = get_option( 'wpm_rest_authorized_domains' );
 	if ( is_null( $origin ) ) {
 		if ( empty( $_SERVER['HTTP_ORIGIN'] ) ) {
 			return false;
@@ -64,9 +30,14 @@ function origin_authorized( $origin = null ) {
 	if ( ! $rest_authorized_domains ) {
 		$authorized = true;
 	} else {
-		$authorized_domains = array_map( 'trim', explode( ',', $rest_authorized_domains ) );
+		$origin_host        = strtolower( (string) wp_parse_url( $origin, PHP_URL_HOST ) );
+		$authorized_domains = array_filter( array_map( 'trim', explode( ',', $rest_authorized_domains ) ) );
 		foreach ( $authorized_domains as $domain ) {
-			if ( strpos( $origin, $domain ) !== false ) {
+			// Entries may be typed with or without a scheme. A domain also
+			// covers its subdomains, but not longer names that contain it.
+			$host = str_contains( $domain, '//' ) ? (string) wp_parse_url( $domain, PHP_URL_HOST ) : $domain;
+			$host = strtolower( trim( $host, '/' ) );
+			if ( '' !== $host && ( $origin_host === $host || str_ends_with( $origin_host, '.' . $host ) ) ) {
 				$authorized = true;
 				break;
 			}
@@ -79,7 +50,7 @@ function origin_authorized( $origin = null ) {
  * Allows REST requests from other sites.
  */
 function handle_preflight() {
-	if ( ! get_option( 'allow_remote_requests' ) ) {
+	if ( ! get_option( 'wpm_allow_remote_requests' ) ) {
 		return;
 	}
 	if ( empty( $_SERVER['HTTP_ORIGIN'] ) ) {

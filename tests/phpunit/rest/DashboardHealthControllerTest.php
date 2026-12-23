@@ -185,8 +185,7 @@ class DashboardHealthControllerTest extends BaseRESTTest {
 	 * Test risky remote settings are reported.
 	 */
 	public function test_unregistered_remote_requests_reported() {
-		update_option( 'allow_remote_requests', 1 );
-		update_option( 'allow_unregistered_requests', 1 );
+		update_option( 'wpm_allow_remote_requests', 1 );
 
 		$data  = $this->get_health();
 		$check = $this->find_check( $data['checks'], 'remote-unregistered-allowed' );

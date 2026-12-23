@@ -44,8 +44,8 @@ class Admin_Options_Controller extends \WP_REST_Controller {
 	/**
 	 * Registers routes.
 	 *
-	 * Get and set site-wide options for the museum plugin. Can be read by
-	 * authors+ and changed by administrators.
+	 * Get and set site-wide options for the museum plugin. Can be read
+	 * and changed by administrators only.
 	 */
 	public function register_routes() {
 		/**
@@ -73,13 +73,13 @@ class Admin_Options_Controller extends \WP_REST_Controller {
 	/**
 	 * Checks whether visitor has permission to get items from the API.
 	 *
-	 * Editors have permission to view the admin options.
+	 * Only administrators can view the admin options.
 	 *
 	 * @param WP_REST_Request $request The REST Request object.
 	 * @return boolean True if the user is permitted to view site options.
 	 */
 	public function get_items_permission_check( $request ) {
-		return current_user_can( 'edit_posts' );
+		return current_user_can( 'manage_options' );
 	}
 
 	/**
@@ -145,6 +145,7 @@ class Admin_Options_Controller extends \WP_REST_Controller {
 				update_option( $property, $sanitized_option_value );
 			}
 		}
+		return $this->get_items( $request );
 	}
 
 	/**
@@ -162,32 +163,32 @@ class Admin_Options_Controller extends \WP_REST_Controller {
 			'title'      => 'museum-admin-options',
 			'type'       => 'object',
 			'properties' => [
-				'allow_remote_requests'        => [
+				'wpm_allow_remote_requests'        => [
 					'description' => __( 'Whether remote REST requests should be allowed.', 'wp-museum' ),
 					'type'        => 'boolean',
 					'context'     => [ 'view', 'edit' ],
 				],
-				'allow_unregistered_requests'  => [
-					'description' => __( 'Whether remote REST requests from unregistered domains should be allowed.', 'wp-museum' ),
-					'type'        => 'boolean',
-					'context'     => [ 'view', 'edit' ],
-				],
-				'rest_authorized_domains'      => [
+				'wpm_rest_authorized_domains'      => [
 					'description' => __( 'Comma-separated list of whitelisted domains.', 'wp-museum' ),
 					'type'        => 'string',
 					'context'     => [ 'view', 'edit' ],
 				],
-				'clear_data_on_uninstall'      => [
+				'wpm_oai_pmh_enabled'              => [
+					'description' => __( 'Whether to publish the OAI-PMH feed.', 'wp-museum' ),
+					'type'        => 'boolean',
+					'context'     => [ 'view', 'edit' ],
+				],
+				'wpm_clear_data_on_uninstall'      => [
 					'description' => __( 'Whether to delete all museum data on plugin uninstall.', 'wp-museum' ),
 					'type'        => 'boolean',
 					'context'     => [ 'view', 'edit' ],
 				],
-				'show_post_status'             => [
+				'wpm_show_post_status'             => [
 					'description' => __( 'Whether to show post status in admin bar.', 'wp-museum' ),
 					'type'        => 'boolean',
 					'context'     => [ 'view', 'edit' ],
 				],
-				'collection_override_taxonomy' => [
+				'wpm_collection_override_taxonomy' => [
 					'description' => __( 'Whether to redirect collection taxonomy archive pages to collection posts.', 'wp-museum' ),
 					'type'        => 'boolean',
 					'context'     => [ 'view', 'edit' ],

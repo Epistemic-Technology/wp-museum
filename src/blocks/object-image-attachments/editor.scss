@@ -1,3 +1,9 @@
+// The editor canvas doesn't have the admin's own form styles.
+.wp-block-wp-museum-object-image-attachments-block,
+.wp-block-wp-museum-object-image-attachments-block * {
+  box-sizing: border-box;
+}
+
 .img-attach-img-wrapper {
   font-family:
     -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu,

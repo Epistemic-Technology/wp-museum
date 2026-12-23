@@ -33,6 +33,7 @@ function compute_next_cat_id_for_kind( ObjectKind $kind ) {
 	// cat field whose prefix matches. MAX() across the numeric part gives
 	// the next sequence number.
 	$prefix_len = strlen( $prefix );
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- the next number has to come from current data, or two objects could get the same one.
 	$max_n      = (int) $wpdb->get_var(
 		$wpdb->prepare(
 			"SELECT MAX(CAST(SUBSTRING(pm.meta_value, %d) AS UNSIGNED))

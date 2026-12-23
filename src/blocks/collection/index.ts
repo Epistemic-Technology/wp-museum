@@ -38,7 +38,7 @@ import edit from "./edit";
 import { museum } from "../../icons";
 
 registerMuseumBlock("wp-museum/collection", {
-  title: __("Collection"),
+  title: __("Collection", 'wp-museum'),
   category: "wp-museum",
   icon: museum,
   edit,

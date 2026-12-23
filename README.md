@@ -1,71 +1,20 @@
 # Museum for WordPress
 
-Museum for WordPress is a WordPress plugin that facilitates the operation of an
-online museum. It is a full-featured museum management system that is tightly
-integrated into the powerful and user-friendly WordPress software. It is
-desiged to operate seamlessly with any WordPress theme, while also giving
-administrators and authors full power to customize the appearance of museum
-objects.
+A WordPress plugin for running an online museum. Define your own kinds of
+objects with custom fields and image galleries, group them into collections, and
+show and search them with blocks that follow your theme.
 
-Administrators create museum objects with custom fields
-and built-in image galleries. Collections display associated objects. The
-appearance of objects and collections is fully configurable through the
-WordPress customization API, and they can be integrated into posts and pages
-throughout the site with widgets and Gutenberg blocks.
-
-Using the [Museum Remote
-plugin](https://github.com/mikethicke/wp-museum/tree/master/museum-remote),
-other WordPress sites can embed collections from a central Museum for WordPress
-site using the WordPress REST API.
+**[User documentation](https://epistemic-technology.github.io/wp-museum/)**
 
 ## Installation
 
-To install Museum for WordPress, unzip the [latest
-release](https://github.com/mikethicke/wp-museum/releases/latest) in your
-WordPress plugins directory or upload the release zip through the WordPress
-plugin installer.
-
-To install the Museum Remote plugin, download the [latest Museum Remote
-release](https://github.com/mikethicke/wp-museum/releases) and unzip in your
-WordPress plugins directory or through the WordPress plugin installer.
+Upload the [latest release](https://github.com/Epistemic-Technology/wp-museum/releases/latest)
+under **Plugins → Add New → Upload Plugin**, then activate it.
 
 ## Requirements
 
- * PHP 7.0+
-
-## Roadmap
-
-Museum for WordPress is under active development. Below are the main target
-features up to the 1.0 release.
-
-### 0.7
-
- * Import and export of museum object kinds ( via JSON ).
- * Default kind for new installations.
- * Allow administrators to write documentation for contributors.
-
-### 0.8
-
- * React-based quick browse system for collection editors.
- * Allow administrators to write documentation for visitors.
- * Sidebar widgets for navigating collections.
-
-### 0.9
-
- * Support for localization on admin side.
- * [Dublin core / oai-pmh](https://www.dublincore.org/) support.
- * Out-of-the-box compatibility with popular themes.
-
-### 1.0
-
- * Optimization, coding standards, developer documentation.
-
-### Beyond 1.0
-
- * Multilingual support. (Pending Gutenberg Phase 4.)
-
-For detailed roadmap see the [project
-page](https://github.com/mikethicke/wp-museum/projects/1).
+- WordPress 6.9+
+- PHP 8.2+
 
 ## Development
 
@@ -93,13 +42,23 @@ symlinks from `.lando/` into `docker/`.
 
 See [CLAUDE.md](CLAUDE.md) for the full command reference.
 
+### Building a release
+
+`./release.sh --package-only` builds `release/wp-museum.zip` from the working
+tree. `./release.sh --minor` (or `--major`, `--patch`, `--current`) also tags the
+version and drafts a GitHub release. Add the version to the changelog in
+`readme.txt` first.
+
+The icon, banner and screenshots for the WordPress.org listing are in
+`.wordpress-org/`. They go in the plugin's SVN `assets` folder, not in the zip.
+
 ### Lando (alternative)
 
 All existing `lando <cmd>` tooling continues to work against the same config.
 
 ## Authors
 
-Museum for WordPress is developed by [Mike Thicke](http://www.mikethicke.com/).
+Museum for WordPress is developed by [Mike Thicke](https://www.mikethicke.com/).
 
 ## Support
 

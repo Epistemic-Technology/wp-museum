@@ -58,7 +58,7 @@ This is a WordPress plugin called "Museum for WordPress" that manages museum obj
 - Entry point with constants and autoloading
 - New PHP files need to be explicitly required in wp-museum.php
 - DEV_BUILD constant controls development vs production structure
-- Version 0.8.0 with WordPress 6.9+ requirement (tested up to 6.9.4)
+- Requires WordPress 6.9+; tested up to 7.2
 - PHP 8.4 compatibility in development environment
 
 ### Key Directories

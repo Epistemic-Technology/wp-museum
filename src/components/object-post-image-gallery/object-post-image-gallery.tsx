@@ -203,6 +203,7 @@ const ObjectPostImageGallery = ( props: ObjectPostImageGalleryProps ) => {
 		.sort( (a, b ) => a['sort_order'] - b['sort_order'] )
 		.map( ( singleImgData, index ) => (
 			<ObjectPostImageSideBox
+				key       = { index }
 				imgData   = { singleImgData }
 				imgIndex  = { index }
 				openModal = { openModal }

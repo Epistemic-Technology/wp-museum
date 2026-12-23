@@ -233,31 +233,6 @@ class DatabaseFunctionsTest extends WP_Museum_Test_Case {
 	}
 
 	/**
-	 * Test delete_kind removes kind and associated fields.
-	 */
-	public function test_delete_kind_removes_kind_and_fields() {
-		$kind_id = $this->create_tracked_kind( [ 'label' => 'To Be Deleted' ] );
-
-		// Add a field to this kind.
-		$this->create_test_field( $kind_id, [ 'name' => 'Delete Test Field' ] );
-		wp_cache_flush();
-
-		$result = WPMuseum\delete_kind( $kind_id );
-
-		$this->assertTrue( $result );
-
-		wp_cache_flush();
-		$kind   = WPMuseum\get_kind( $kind_id );
-		$fields = WPMuseum\get_mobject_fields( $kind_id );
-
-		$this->assertNull( $kind );
-		$this->assertEmpty( $fields );
-
-		// Remove from tracking since already deleted.
-		$this->created_kind_ids = array_diff( $this->created_kind_ids, [ $kind_id ] );
-	}
-
-	/**
 	 * Test get_mobject_fields returns fields for a kind.
 	 */
 	public function test_get_mobject_fields() {

@@ -6,6 +6,7 @@ set -euo pipefail
 # ============================================================================
 
 PLUGIN_FILE="./wp-museum.php"
+README_FILE="./readme.txt"
 BASE_RELEASE_DIR="./release"
 SUB_RELEASE_DIR="wp-museum"
 RELEASE_DIR="${BASE_RELEASE_DIR}/${SUB_RELEASE_DIR}"
@@ -18,6 +19,7 @@ BUMP_TYPE=""
 DRY_RUN=false
 SKIP_BUILD=false
 ALLOW_BRANCH=false
+PACKAGE_ONLY=false
 
 # ============================================================================
 # Helpers
@@ -25,17 +27,20 @@ ALLOW_BRANCH=false
 
 usage() {
 	cat <<-'USAGE'
-	Usage: ./release.sh --major | --minor | --patch [OPTIONS]
+	Usage: ./release.sh --major | --minor | --patch | --current [OPTIONS]
 
 	Version bump (exactly one required):
 	  --major         Bump major version (0.7.5 -> 1.0.0)
 	  --minor         Bump minor version (0.7.5 -> 0.8.0)
 	  --patch         Bump patch version (0.7.5 -> 0.7.6)
+	  --current       Release the version already in wp-museum.php
 
 	Options:
 	  --dry-run       Preview version, release notes, and commands without executing
 	  --skip-build    Skip npm build step (reuse existing build/ directory)
 	  --allow-branch  Allow release from a non-main branch
+	  --package-only  Build the zip from the working tree at the current version
+	                  and stop: no version bump, commit, tag, push or release
 	  --help          Show usage
 	USAGE
 }
@@ -64,6 +69,7 @@ compute_new_version() {
 		major) echo "$((major + 1)).0.0" ;;
 		minor) echo "${major}.$((minor + 1)).0" ;;
 		patch) echo "${major}.${minor}.$((patch + 1))" ;;
+		current) echo "$current" ;;
 	esac
 }
 
@@ -100,6 +106,51 @@ generate_release_notes() {
 	fi
 }
 
+# Build the JS/CSS bundles into build/
+build_assets() {
+	if [ "$SKIP_BUILD" = false ]; then
+		info "Building assets..."
+		rm -rf "$BLOCKS_BUILD_DIR"
+		npm run build
+	else
+		info "Skipping build (--skip-build)."
+	fi
+	if [ ! -d "$BLOCKS_BUILD_DIR" ] || [ -z "$(ls -A "$BLOCKS_BUILD_DIR")" ]; then
+		die "Build directory ${BLOCKS_BUILD_DIR} is empty or missing."
+	fi
+}
+
+# Assemble release/wp-museum/ and zip it
+package_plugin() {
+	info "Packaging release..."
+
+	rm -rf "$RELEASE_DIR" "${BASE_RELEASE_DIR:?}/${RELEASE_FILE}"
+	mkdir -p "$RELEASE_DIR" "$REACT_DIR"
+
+	cp "$PLUGIN_FILE" "$RELEASE_DIR/"
+	cp -r ./src/* "$RELEASE_DIR/"
+	cp -r "$BLOCKS_BUILD_DIR"/* "$REACT_DIR/"
+	cp ./readme.txt ./LICENSE.md "$RELEASE_DIR/"
+	cp -r ./languages "$RELEASE_DIR/"
+
+	# The TypeScript and Sass sources are compiled into react/ and are public
+	# in the repository linked from readme.txt. The Museum Remote bundles
+	# belong to the companion plugin.
+	find "$RELEASE_DIR" -type f \( -name '*.ts' -o -name '*.tsx' -o -name '*.scss' \) -delete
+	find "$RELEASE_DIR" -mindepth 2 -type f -name '*.md' -delete
+	find "$REACT_DIR" -maxdepth 1 -type f \( -name 'museum-remote-*' -o -name 'remote*.css' -o -name 'style-remote*.css' \) -delete
+	# Blocks run from react/blocks; only the shared PHP is used from blocks/.
+	find "$RELEASE_DIR/blocks" -mindepth 1 -maxdepth 1 -type d -exec rm -rf {} +
+	find "$RELEASE_DIR" -type d -empty -delete
+
+	# Release builds use the flattened directory layout.
+	sed -i.bak 's/const DEV_BUILD = true/const DEV_BUILD = false/' "$RELEASE_DIR/wp-museum.php" && rm "$RELEASE_DIR/wp-museum.php.bak"
+	grep -q 'const DEV_BUILD = false' "$RELEASE_DIR/wp-museum.php" || die "Could not turn off DEV_BUILD in the release copy."
+
+	(cd "$BASE_RELEASE_DIR" && zip -qr "$RELEASE_FILE" "$SUB_RELEASE_DIR")
+	info "Created ${BASE_RELEASE_DIR}/${RELEASE_FILE}"
+}
+
 # ============================================================================
 # Argument parsing
 # ============================================================================
@@ -109,18 +160,26 @@ while [ $# -gt 0 ]; do
 		--major)      BUMP_TYPE="major" ;;
 		--minor)      BUMP_TYPE="minor" ;;
 		--patch)      BUMP_TYPE="patch" ;;
+		--current)    BUMP_TYPE="current" ;;
 		--dry-run)    DRY_RUN=true ;;
 		--skip-build) SKIP_BUILD=true ;;
 		--allow-branch) ALLOW_BRANCH=true ;;
+		--package-only) PACKAGE_ONLY=true ;;
 		--help)       usage; exit 0 ;;
 		*)            die "Unknown option: $1. Use --help for usage." ;;
 	esac
 	shift
 done
 
+if [ "$PACKAGE_ONLY" = true ]; then
+	build_assets
+	package_plugin
+	exit 0
+fi
+
 if [ -z "$BUMP_TYPE" ]; then
 	usage
-	die "Exactly one of --major, --minor, or --patch is required."
+	die "Exactly one of --major, --minor, --patch or --current is required."
 fi
 
 # ============================================================================
@@ -166,6 +225,8 @@ if git rev-parse "$NEW_TAG" &>/dev/null; then
 	die "Tag '${NEW_TAG}' already exists."
 fi
 
+grep -q "^= ${NEW_VERSION} =\$" "$README_FILE" || die "Add a changelog entry for ${NEW_VERSION} to ${README_FILE} first."
+
 PREV_TAG=$(get_previous_tag)
 
 info "Current version: ${CURRENT_VERSION}"
@@ -187,8 +248,8 @@ if [ "$DRY_RUN" = true ]; then
 	echo "---"
 	echo ""
 	echo "Commands that would execute:"
-	echo "  1. sed -i '' 's/\\* Version: ${CURRENT_VERSION}/* Version: ${NEW_VERSION}/' ${PLUGIN_FILE}"
-	echo "  2. git add ${PLUGIN_FILE} && git commit -m \"Version bump to ${NEW_VERSION}\""
+	echo "  1. Set the version to ${NEW_VERSION} in ${PLUGIN_FILE} and ${README_FILE}"
+	echo "  2. git add ${PLUGIN_FILE} ${README_FILE} && git commit -m \"Version bump to ${NEW_VERSION}\""
 	if [ "$SKIP_BUILD" = false ]; then
 		echo "  3. rm -rf ${BLOCKS_BUILD_DIR} && npm run build"
 	else
@@ -208,71 +269,30 @@ fi
 # ============================================================================
 
 info "Bumping version in ${PLUGIN_FILE}..."
-sed -i.bak "s/\\* Version: ${CURRENT_VERSION}/* Version: ${NEW_VERSION}/" "$PLUGIN_FILE" && rm "${PLUGIN_FILE}.bak"
+sed -i.bak -e "s/\\* Version: ${CURRENT_VERSION}/* Version: ${NEW_VERSION}/" \
+	-e "s/const PLUGIN_VERSION = '${CURRENT_VERSION}'/const PLUGIN_VERSION = '${NEW_VERSION}'/" "$PLUGIN_FILE" && rm "${PLUGIN_FILE}.bak"
+sed -i.bak "s/^Stable tag: .*/Stable tag: ${NEW_VERSION}/" "$README_FILE" && rm "${README_FILE}.bak"
 
 # Verify the change
+grep -q "const PLUGIN_VERSION = '${NEW_VERSION}'" "$PLUGIN_FILE" || die "PLUGIN_VERSION is not ${NEW_VERSION}."
+grep -q "^Stable tag: ${NEW_VERSION}\$" "$README_FILE" || die "The stable tag in ${README_FILE} is not ${NEW_VERSION}."
 UPDATED_VERSION=$(read_version)
 if [ "$UPDATED_VERSION" != "$NEW_VERSION" ]; then
 	die "Version update failed. Expected '${NEW_VERSION}', got '${UPDATED_VERSION}'."
 fi
 
-git add "$PLUGIN_FILE"
-git commit -m "Version bump to ${NEW_VERSION}"
-info "Committed version bump."
-
-# ============================================================================
-# Step 2: Build
-# ============================================================================
-
-if [ "$SKIP_BUILD" = false ]; then
-	info "Building assets..."
-	rm -rf "$BLOCKS_BUILD_DIR"
-	npm run build
-
-	if [ ! -d "$BLOCKS_BUILD_DIR" ] || [ -z "$(ls -A "$BLOCKS_BUILD_DIR")" ]; then
-		die "Build failed — ${BLOCKS_BUILD_DIR} is empty or missing."
-	fi
-	info "Build complete."
-else
-	info "Skipping build (--skip-build)."
-	if [ ! -d "$BLOCKS_BUILD_DIR" ] || [ -z "$(ls -A "$BLOCKS_BUILD_DIR")" ]; then
-		die "Build directory ${BLOCKS_BUILD_DIR} is empty or missing. Remove --skip-build to rebuild."
-	fi
+if [ "$BUMP_TYPE" != "current" ]; then
+	git add "$PLUGIN_FILE" "$README_FILE"
+	git commit -m "Version bump to ${NEW_VERSION}"
+	info "Committed version bump."
 fi
 
 # ============================================================================
-# Step 3: Package
+# Steps 2-3: Build and package
 # ============================================================================
 
-info "Packaging release..."
-
-# Clean and create release directories
-rm -rf "$RELEASE_DIR"
-mkdir -p "$RELEASE_DIR" "$REACT_DIR"
-
-# Copy files
-cp "$PLUGIN_FILE" "$RELEASE_DIR/"
-cp -r "$BLOCKS_BUILD_DIR"/* "$REACT_DIR/"
-cp -r ./src/* "$RELEASE_DIR/"
-
-# Include the WordPress.org readme and license at the zip root
-cp ./readme.txt "$RELEASE_DIR/"
-cp ./LICENSE.md "$RELEASE_DIR/"
-
-# Include translation template if present
-if [ -d ./languages ]; then
-	cp -r ./languages "$RELEASE_DIR/"
-fi
-
-# Patch DEV_BUILD to false in the release copy
-sed -i.bak 's/const DEV_BUILD = true/const DEV_BUILD = false/' "$RELEASE_DIR/wp-museum.php" && rm "$RELEASE_DIR/wp-museum.php.bak"
-
-# Create zip
-cd "$BASE_RELEASE_DIR"
-zip -r "$RELEASE_FILE" "$SUB_RELEASE_DIR"
-cd ..
-
-info "Created ${BASE_RELEASE_DIR}/${RELEASE_FILE}"
+build_assets
+package_plugin
 
 # ============================================================================
 # Step 4: Tag and push

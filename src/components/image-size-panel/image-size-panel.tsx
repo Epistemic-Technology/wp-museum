@@ -70,9 +70,9 @@ const ImageSizePanel = ( props: ImageSizePanelProps ) => {
 
 	const imageSizeOptions = [
 		{ value: '',          label: '' },
-		{ value: 'thumbnail', label: __( 'Thumbnail' ) },
-		{ value: 'medium',    label: __( 'Medium' ) },
-		{ value: 'large',     label: __( 'Large' ) },
+		{ value: 'thumbnail', label: __( 'Thumbnail', 'wp-museum' ) },
+		{ value: 'medium',    label: __( 'Medium', 'wp-museum' ) },
+		{ value: 'large',     label: __( 'Large', 'wp-museum' ) },
 	];
 
 	/**
@@ -131,27 +131,27 @@ const ImageSizePanel = ( props: ImageSizePanelProps ) => {
 
 	return (
 		<PanelBody
-			title = { __( 'Image Settings' ) }
+			title = { __( 'Image Settings', 'wp-museum' ) }
 			initialOpen = { initialOpen }
 		>
 			<SelectControl
-				label    = { __( 'Image Size' ) }
+				label    = { __( 'Image Size', 'wp-museum' ) }
 				value    = { size }
 				options  = { imageSizeOptions }
 				onChange = { updateImage }
 			/>
 			<div>
-				<p>{ __( 'Image Dimensions' ) }</p>
+				<p>{ __( 'Image Dimensions', 'wp-museum' ) }</p>
 				<TextControl
 					type     = "number"
-					label    = { __( 'Width' ) }
+					label    = { __( 'Width', 'wp-museum' ) }
 					value    = { width || '' }
 					min      = { 1 }
 					onChange = { updateWidth }
 				/>
 				<TextControl
 					type     = "number"
-					label    = { __( 'Height' ) }
+					label    = { __( 'Height', 'wp-museum' ) }
 					value    = { height || '' }
 					min      = { 1 }
 					onChange = { updateHeight }
@@ -159,7 +159,7 @@ const ImageSizePanel = ( props: ImageSizePanelProps ) => {
 			</div>
 			{ imgAlignment &&
 				<div>
-					<p>{ __( 'Image Alignment' ) }</p>
+					<p>{ __( 'Image Alignment', 'wp-museum' ) }</p>
 					<ButtonGroup>
 						<Button
 							variant   = { imgAlignment === 'left' ? 'primary' : undefined }

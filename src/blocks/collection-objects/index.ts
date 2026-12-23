@@ -12,7 +12,7 @@ import CollectionObjects from './collection-objects';
 import { museum } from '../../icons';
 
 registerMuseumBlock( 'wp-museum/collection-objects', {
-	title    : __( 'Collection Objects' ),
+	title    : __( 'Collection Objects', 'wp-museum' ),
 	icon     : museum,
 	category : 'wp-museum',
 	edit     : CollectionObjects,

@@ -31,7 +31,7 @@ import edit from './edit';
 import { museum } from '../../icons';
 
 registerMuseumBlock( 'wp-museum/advanced-search', {
-	title    : __( 'Advanced Search' ),
+	title    : __( 'Advanced Search', 'wp-museum' ),
 	icon     : museum,
 	category : 'wp-museum',
 	edit     : edit,

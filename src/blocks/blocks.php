@@ -89,11 +89,15 @@ add_action( 'init', __NAMESPACE__ . '\register_object_meta_block', 50 );
  * and this occurs in the init hook where the post object is not yet available.
  */
 function calculate_post_type_in_editor(): string|false {
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only reads the address; nothing is saved.
 	if ( isset( $_GET['post_type'] ) ) {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only reads the address; nothing is saved.
 		return sanitize_key( wp_unslash( $_GET['post_type'] ) );
 	}
 
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only reads the address; nothing is saved.
 	if ( isset( $_GET['post'] ) ) {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only reads the address; nothing is saved.
 		$post_id = intval( wp_unslash( $_GET['post'] ) );
 		if ( $post_id ) {
 			return get_post_type( $post_id );
@@ -125,54 +129,21 @@ function enqueue_components() {
 	wp_enqueue_style(
 		WPM_PREFIX . 'component-styles',
 		WPM_BUILD_URL . 'style-components.css',
-		[ 'wp-components' ],
+		is_admin() ? [ 'wp-components' ] : [],
 		filemtime( WPM_BUILD_DIR . 'style-components.css' )
 	);
 }
 add_action( 'enqueue_block_assets', __NAMESPACE__ . '\enqueue_components' );
 
 /**
- * Enqueue block frontend scripts
+ * Enqueue the shared frontend block stylesheet.
+ *
+ * Block view scripts are declared in each block.json (`viewScript`), so
+ * WordPress loads them only on pages that contain the block. They used to be
+ * enqueued here as well, on every page, which pulled wp-components and React
+ * onto pages with no interactive block at all.
  */
 function enqueue_block_frontend_scripts() {
-	$asset_file = include WPM_BUILD_DIR .
-		'/blocks/advanced-search/front.asset.php';
-	wp_enqueue_script(
-		WPM_PREFIX . 'advanced-search-frontend',
-		WPM_BUILD_URL . '/blocks/advanced-search/front.js',
-		$asset_file['dependencies'],
-		$asset_file['version'],
-		true
-	);
-
-	// $asset_file = include WPM_BUILD_DIR . '/blocks/basic-search/front.asset.php';
-	// wp_enqueue_script(
-	//  WPM_PREFIX . 'basic-search-frontend',
-	//  WPM_BUILD_URL . '/blocks/basic-search/front.js',
-	//  $asset_file['dependencies'],
-	//  $asset_file['version'],
-	//  true
-	// );
-
-	$asset_file = include WPM_BUILD_DIR .
-		'/blocks/collection-main-navigation/front.asset.php';
-	wp_enqueue_script(
-		WPM_PREFIX . 'collection-main-navigation-frontend',
-		WPM_BUILD_URL . '/blocks/collection-main-navigation/front.js',
-		$asset_file['dependencies'],
-		$asset_file['version'],
-		true
-	);
-	/*
-	$asset_file = include WPM_BUILD_DIR . '/blocks/collection-objects/front.asset.php';
-	wp_enqueue_script(
-		WPM_PREFIX . 'collection-objects-frontend',
-		WPM_BUILD_URL . '/blocks/collection-objects/front.js',
-		$asset_file['dependencies'],
-		$asset_file['version'],
-		true
-	);
-	*/
 	wp_enqueue_style(
 		WPM_PREFIX . 'museum-frontend',
 		WPM_BUILD_URL . 'museum-block-front.css',
@@ -252,7 +223,8 @@ function add_museum_block_category( $categories ) {
  * @return array                  The filtered array of allowed blocks.
  */
 function filter_exclusive_blocks( $allowed_blocks, $editor_context ) {
-	if ( ! $editor_context->post ) {
+	// Another plugin may already have disallowed every block (false).
+	if ( empty( $editor_context->post ) || ! $allowed_blocks ) {
 		return $allowed_blocks;
 	}
 

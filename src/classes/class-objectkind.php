@@ -9,6 +9,8 @@ namespace MikeThicke\WPMuseum;
 
 defined( 'ABSPATH' ) || exit;
 
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- kinds live in the plugin's own table. These queries write it, clearing the cache, or check that a name is free, which needs current data.
+
 /**
  * Class representing a single museum object kind.
  */
@@ -151,15 +153,21 @@ class ObjectKind {
 	public $cat_id_pad_length = 0;
 
 	/**
-	 * Converts museum object kind's label to name: all lowercase, spaces replaced by dashes.
+	 * Converts museum object kind's label to name: lowercase ASCII, spaces
+	 * replaced by dashes. The name becomes part of a post type name, which
+	 * may only contain the characters sanitize_key() allows.
 	 *
 	 * @param   string $kind_label The object kind's label.
 	 *
 	 * @return  string  The object kind's name.
 	 */
 	public static function name_from_label( $kind_label ) {
-		$new_label = preg_replace( '/\s+/', '-', $kind_label );
-		return strtolower( $new_label );
+		$name = sanitize_key( preg_replace( '/\s+/', '-', remove_accents( trim( $kind_label ) ) ) );
+		if ( '' === $name && '' !== trim( $kind_label ) ) {
+			// Nothing usable, eg. a label in a non-Latin script.
+			$name = 'kind-' . substr( md5( $kind_label ), 0, 8 );
+		}
+		return $name;
 	}
 
 	/**
@@ -176,16 +184,6 @@ class ObjectKind {
 		$type_name  = WPM_PREFIX . $this->name;
 		if ( strlen( $type_name ) > 20 ) {
 			$type_name = substr( $type_name, 0, 19 );
-		}
-
-		// Check if the table exists before querying it
-		$table_exists = $wpdb->get_var(
-			$wpdb->prepare( 'SHOW TABLES LIKE %s', $table_name )
-		);
-
-		// If table doesn't exist (e.g., during tests), just use the basic type name
-		if ( ! $table_exists ) {
-			return $type_name;
 		}
 
 		$duplicates        = true;
@@ -220,27 +218,6 @@ class ObjectKind {
 		}
 
 		return $unique_type_name;
-	}
-
-	/**
-	 * Updates type name when name changes. This updates the post type of all
-	 * associated posts.
-	 */
-	private function update_type_name() {
-		$old_type_name = $this->type_name;
-		$new_type_name = $this->type_name_from_name();
-		if ( ! is_null( $old_type_name ) && $old_type_name !== $new_type_name ) {
-			$posts = $this->get_all_posts();
-			foreach ( $posts as $post ) {
-				wp_update_post(
-					[
-						'ID'        => $post->ID,
-						'post_type' => $new_type_name,
-					]
-				);
-			}
-		}
-		$this->type_name = $new_type_name;
 	}
 
 	/**
@@ -331,7 +308,7 @@ class ObjectKind {
 		$posts = get_posts(
 			[
 				'numberposts' => -1,
-				'status'      => 'any',
+				'post_status' => 'any',
 				'post_type'   => $this->type_name,
 			]
 		);
@@ -425,7 +402,7 @@ class ObjectKind {
 		$arr['strict_checking']      = $this->strict_checking;
 		$arr['exclude_from_search']  = $this->exclude_from_search;
 		$arr['parent_kind_id']       = $this->parent_kind_id;
-		$arr['oai_pmh_mappings']     = json_encode(
+		$arr['oai_pmh_mappings']     = wp_json_encode(
 			$this->get_oai_pmh_mappings()->to_array()
 		);
 		$arr['cat_id_auto_generate'] = $this->cat_id_auto_generate ? 1 : 0;
@@ -479,7 +456,7 @@ class ObjectKind {
 		$arr['hierarchical']                 = $this->hierarchical;
 		$arr['parent_kind_id']               = $this->parent_kind_id;
 		$arr['oai_pmh_mappings']             = $this->get_oai_pmh_mappings()->to_array();
-		$arr['available_fields_for_oai_pmh'] = $this->get_available_fields_for_oai_pmh();
+		$arr['available_fields_for_oai_pmh'] = $this->get_available_fields_for_oai_pmh( true );
 		$arr['children']                     = $this->get_children_array();
 		return $arr;
 	}
@@ -491,18 +468,25 @@ class ObjectKind {
 		global $wpdb;
 		$table_name = $wpdb->prefix . WPM_PREFIX . 'mobject_kinds';
 
-		if ( $this->label ) {
-			$this->name = self::name_from_label( $this->label );
-			if ( ! $this->label_plural ) {
-				$this->label_plural = $this->label . 's';
-			}
-		}
-
 		$saved_kind = get_kind( $this->kind_id );
 
-		if ( $this->name ) {
-			$this->update_type_name();
+		if (
+			$saved_kind && $saved_kind->type_name &&
+			( $saved_kind->label === $this->label || $saved_kind->count_associated_posts() > 0 )
+		) {
+			// The post type name is how a kind's objects are found, so it is
+			// fixed once there are any. Until then it follows the label: the
+			// admin screen first saves a new kind with a placeholder label.
+			$this->name      = $saved_kind->name;
+			$this->type_name = $saved_kind->type_name;
+		} elseif ( $this->label ) {
+			$this->name      = self::name_from_label( $this->label );
+			$this->type_name = $this->type_name_from_name();
 		}
+		if ( $this->label && ! $this->label_plural ) {
+			$this->label_plural = $this->label . 's';
+		}
+		request_rewrite_flush();
 
 		wp_cache_delete( 'get_mobject_kinds', CACHE_GROUP );
 		if ( $saved_kind === null ) {
@@ -511,6 +495,7 @@ class ObjectKind {
 			return $wpdb->insert( $table_name, $insert_array );
 		} else {
 			wp_cache_delete( 'get_kind_' . $saved_kind->kind_id, CACHE_GROUP );
+			wp_cache_delete( 'get_kind_' . $saved_kind->type_name, CACHE_GROUP );
 			return $wpdb->update(
 				$table_name,
 				$this->to_array(),
@@ -539,6 +524,8 @@ class ObjectKind {
 		$result = $wpdb->delete( $table_name, [ 'kind_id' => $this->kind_id ] );
 		wp_cache_delete( 'get_mobject_kinds', CACHE_GROUP );
 		wp_cache_delete( 'get_kind_' . $this->kind_id, CACHE_GROUP );
+		wp_cache_delete( 'get_kind_' . $this->type_name, CACHE_GROUP );
+		request_rewrite_flush();
 		return $result;
 	}
 
@@ -559,15 +546,19 @@ class ObjectKind {
 		if ( ! $counts ) {
 			return 0;
 		}
+		// Opening "Add New" creates an empty auto-draft that nobody can see.
+		// WordPress deletes those itself.
+		unset( $counts->{'auto-draft'} );
 		return (int) array_sum( (array) $counts );
 	}
 
 	/**
 	 * Get all available fields for OAI-PMH mapping including WordPress post fields.
 	 *
+	 * @param bool $only_public Whether to leave out non-public fields.
 	 * @return array Array of available fields with WordPress post fields and kind fields.
 	 */
-	public function get_available_fields_for_oai_pmh() {
+	public function get_available_fields_for_oai_pmh( $only_public = false ) {
 		$available_fields = [];
 
 		// Add WordPress post fields
@@ -614,7 +605,7 @@ class ObjectKind {
 		];
 
 		// Add kind fields
-		$kind_fields = $this->get_fields();
+		$kind_fields = get_mobject_fields( $this->kind_id, $only_public );
 
 		if ( is_array( $kind_fields ) ) {
 			foreach ( $kind_fields as $field ) {

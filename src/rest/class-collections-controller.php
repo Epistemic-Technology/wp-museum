@@ -78,31 +78,6 @@ class Collections_Controller extends \WP_REST_Controller {
 				'schema' => [ $this, 'get_public_item_schema' ],
 			]
 		);
-
-		/**
-		 * /wp-json/wp-museum/v1/collections/<term id>/objects - Retrieve museum objects associated with a collection term.
-		 */
-		register_rest_route(
-			$this->namespace,
-			'/collections/(?P<id>[\d]+)/objects',
-			[
-				[
-					'methods'             => \WP_REST_Server::READABLE,
-					'permission_callback' => [ $this, 'get_items_permissions_check' ],
-					'args'                => [
-						'id'               => $this->get_id_arg(),
-						'include_children' => [
-							'default'           => 'false',
-							'validate_callback' => function ( $value ) {
-								return is_bool( $value );
-							},
-						],
-					],
-					'callback'            => [ $this, 'get_collection_term_items' ],
-				],
-				'schema' => [ $this, 'get_public_item_schema' ],
-			]
-		);
 	}
 
 	/**
@@ -115,65 +90,6 @@ class Collections_Controller extends \WP_REST_Controller {
 	 */
 	public function get_items_permissions_check( $request ) {
 		return true;
-	}
-
-	/**
-	 * Get the post, if the ID is valid.
-	 *
-	 * Copy-paste from @see class-wp-rest-posts-controller.php (4.7.2).
-	 *
-	 * @param int $id Supplied ID.
-	 * @return WP_Post|WP_Error Post object if ID is valid, WP_Error otherwise.
-	 */
-	protected function get_post( $id ) {
-		$error = new \WP_Error(
-			'rest_post_invalid_id',
-			__( 'Invalid post ID.', 'wp-museum' ),
-			array( 'status' => 404 )
-		);
-
-		if ( (int) $id <= 0 ) {
-			return $error;
-		}
-
-		$post = get_post( (int) $id );
-		if ( empty( $post ) || empty( $post->ID ) ) {
-			return $error;
-		}
-
-		return $post;
-	}
-
-	/**
-	 * Get data for a specific collection given collection slug.
-	 *
-	 * @param WP_REST_Request $request REST request.
-	 */
-	protected function get_collection_posts_by_slug( $request ) {
-		if ( ! isset( $request['id'] ) ) {
-			$slug = $request->get_param( 'slug' );
-			if ( $slug ) {
-				$posts = get_posts(
-					[
-						'numberposts' => 1,
-						'post_type'   => WPM_PREFIX . 'collection',
-						'post_status' => 'publish',
-						'name'        => sanitize_text_field( $slug ),
-					]
-				);
-				if ( 1 === count( $posts ) ) {
-					$post_id = $posts[0]->ID;
-				} else {
-					return null;
-				}
-			} else {
-				return null;
-			}
-		} else {
-			$post_id = $request['id'];
-		}
-
-		return $this->get_post( $post_id );
 	}
 
 	/**
@@ -203,7 +119,7 @@ class Collections_Controller extends \WP_REST_Controller {
 	 * @return WP_REST_Response|WP_Error Response object on success, or WP_Error object on failure.
 	 */
 	public function get_item( $request ) {
-		$post = $this->get_post( $request['id'] );
+		$post = get_post_for_rest( $request['id'], [ WPM_PREFIX . 'collection' ] );
 
 		if ( is_wp_error( $post ) ) {
 			return $post;
@@ -221,10 +137,6 @@ class Collections_Controller extends \WP_REST_Controller {
 	 * @return WP_REST_Response|WP_Error Response object on success, or WP_Error object on failure.
 	 */
 	public function get_items( $request ) {
-		if ( ! empty( $request->get_param( 'slug' ) ) ) {
-			$query_result = $this->get_collection_posts_by_slug( $request );
-		}
-
 		$paged = $request->get_param( 'page' );
 		if ( empty( $paged ) ) {
 			$paged = 1;
@@ -243,6 +155,11 @@ class Collections_Controller extends \WP_REST_Controller {
 			'posts_per_page'   => $per_page,
 		];
 
+		$slug = $request->get_param( 'slug' );
+		if ( ! empty( $slug ) && is_string( $slug ) ) {
+			$args['name'] = sanitize_title( $slug );
+		}
+
 		$search_string = $request->get_param( 's' );
 		if ( ! empty( $search_string ) ) {
 			$args['s'] = $search_string;
@@ -252,67 +169,13 @@ class Collections_Controller extends \WP_REST_Controller {
 			$args['post_title'] = $title_search;
 		}
 
-		// If tags param is set, do a taxonomy query that finds collections with
-		// the corresponding tags. There are two special tags: _all, which when
-		// set matches all tags (bypassing the tax query); and _untagged, which
-		// matches collections that have no tags set.
+		// If tags param is set, restrict to collections with those tags. The
+		// special `_all` and `_untagged` slugs are handled by the helper.
 		$tag_list = $request->get_param( 'tags' );
 		if ( ! empty( $tag_list ) ) {
-			$tag_array = explode( ',', $tag_list );
-			if ( ! in_array( '_all', $tag_array, true ) ) {
-				if ( in_array( '_untagged', $tag_array, true ) ) {
-					unset( $tag_array['_untagged'] );
-					$all_terms = get_terms(
-						[
-							'taxonomy'   => 'collection_tag',
-							'hide_empty' => false,
-						]
-					);
-
-					$all_tags = array_map(
-						function ( $a ) {
-							return $a->slug;
-						},
-						$all_terms
-					);
-
-					if ( count( $tag_array ) > 1 ) {
-						//phpcs:ignore WordPress.DB.SlowDBQuery
-						$args['tax_query'] = [
-							'relation' => 'OR',
-							[
-								'taxonomy' => 'collection_tag',
-								'field'    => 'slug',
-								'terms'    => $tag_array,
-							],
-							[
-								'taxonomy' => 'collection_tag',
-								'field'    => 'slug',
-								'terms'    => $all_tags,
-								'operator' => 'NOT IN',
-							],
-						];
-					} else {
-						//phpcs:ignore WordPress.DB.SlowDBQuery
-						$args['tax_query'] = [
-							[
-								'taxonomy' => 'collection_tag',
-								'field'    => 'slug',
-								'terms'    => $all_tags,
-								'operator' => 'NOT IN',
-							],
-						];
-					}
-				} else {
-					//phpcs:ignore WordPress.DB.SlowDBQuery
-					$args['tax_query'] = [
-						[
-							'taxonomy' => 'collection_tag',
-							'field'    => 'slug',
-							'terms'    => $tag_array,
-						],
-					];
-				}
+			$tax_query = collection_tag_tax_query( explode( ',', $tag_list ) );
+			if ( null !== $tax_query ) {
+				$args['tax_query'] = $tax_query; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
 			}
 		}
 
@@ -540,35 +403,5 @@ class Collections_Controller extends \WP_REST_Controller {
 		];
 
 		return $this->schema;
-	}
-
-	/**
-	 * Retrieve museum objects associated with a collection term.
-	 *
-	 * @param WP_REST_Request $request The REST Request object.
-	 * @return WP_REST_Response|WP_Error Response object on success, or WP_Error object on failure.
-	 */
-	public function get_collection_term_items( $request ) {
-		$term_id = $request['id'];
-
-		if ( current_user_can( 'edit_posts' ) ) {
-			$associated_objects = get_collection_term_objects( $term_id, 'any', $request['include_children'] );
-		} else {
-			$associated_objects = get_collection_term_objects( $term_id, 'publish', $request['include_children'] );
-		}
-
-		$object_data        = [];
-		$objects_controller = new Objects_Controller();
-
-		foreach ( $associated_objects as $post ) {
-			$data          = combine_post_data( $post );
-			$post_kind     = get_kind_from_typename( $post->post_type );
-			$response_item = $objects_controller->prepare_item_for_response( $data, $request, $post_kind );
-			$object_data[] = $objects_controller->prepare_response_for_collection( $response_item );
-		}
-
-		$response = rest_ensure_response( $object_data );
-
-		return $response;
 	}
 }

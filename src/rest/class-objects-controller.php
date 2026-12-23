@@ -244,35 +244,6 @@ class Objects_Controller extends \WP_REST_Controller {
 	}
 
 	/**
-	 * Get the post, if the ID is valid.
-	 *
-	 * Copy-paste from @see class-wp-rest-posts-controller.php (4.7.2).
-	 *
-	 * @param int $id Supplied ID.
-	 * @return WP_Post|WP_Error Post object if ID is valid, WP_Error otherwise.
-	 */
-	protected function get_post( $id ) {
-		$error = new \WP_Error(
-			'rest_post_invalid_id',
-			__( 'Invalid post ID.', 'wp-museum' ),
-			[
-				'status' => 404,
-			]
-		);
-
-		if ( (int) $id <= 0 ) {
-			return $error;
-		}
-
-		$post = get_post( (int) $id );
-		if ( empty( $post ) || empty( $post->ID ) ) {
-			return $error;
-		}
-
-		return $post;
-	}
-
-	/**
 	 * Gets a single museum object post.
 	 *
 	 * @see WP_REST_Posts_Controller::get_item
@@ -281,7 +252,7 @@ class Objects_Controller extends \WP_REST_Controller {
 	 * @return WP_REST_Response|WP_Error Response object on success, or WP_Error object on failure.
 	 */
 	public function get_item( $request ) {
-		$post = get_post_for_rest( $request['id'] );
+		$post = get_post_for_rest( $request['id'], get_object_type_names() );
 
 		if ( is_wp_error( $post ) ) {
 			return $post;
@@ -305,17 +276,26 @@ class Objects_Controller extends \WP_REST_Controller {
 	 * @return WP_REST_Response|WP_Error Response object on success, or WP_Error object on failure.
 	 */
 	public function get_object_children( $request ) {
+		$object_types = get_object_type_names();
+		$post         = get_post_for_rest( $request['id'], $object_types );
+		if ( is_wp_error( $post ) ) {
+			return $post;
+		}
+
 		$meta       = get_post_meta(
 			$request['id'],
 			WPM_PREFIX . 'child_objects',
 			true
 		);
 		$data_array = [];
-		if ( $meta ) {
+		if ( is_array( $meta ) ) {
 			foreach ( $meta as $kind_id => $object_ids ) {
 				$data_array[ $kind_id ] = [];
-				if ( $object_ids ) {
+				if ( is_array( $object_ids ) ) {
 					foreach ( $object_ids as $object_id ) {
+						if ( ! can_read_museum_post( $object_id, $object_types ) ) {
+							continue;
+						}
 						$data          = combine_post_data( $object_id );
 						$post_kind     = get_kind_from_typename( $data['post_type'] );
 						$response_item = $this->prepare_item_for_response(
@@ -426,14 +406,11 @@ class Objects_Controller extends \WP_REST_Controller {
 	 * @return WP_REST_Response|WP_Error Response object on success, or WP_Error object on failure.
 	 */
 	public function get_collection_items( $request ) {
-		if ( current_user_can( 'edit_posts' ) ) {
-			$associated_objects = get_associated_objects( 'any', $request['id'] );
-		} else {
-			$associated_objects = get_associated_objects(
-				'publish',
-				$request['id']
-			);
+		$collection = get_post_for_rest( $request['id'], [ WPM_PREFIX . 'collection' ] );
+		if ( is_wp_error( $collection ) ) {
+			return $collection;
 		}
+		$associated_objects = get_associated_objects( viewable_object_statuses(), $collection->ID );
 
 		$object_data = [];
 		foreach ( $associated_objects as $post ) {

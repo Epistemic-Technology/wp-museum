@@ -76,4 +76,4 @@ nav:
   - Integrations:
       - REST API: rest-api.md
       - OAI-PMH: oai-pmh.md
-      - Museum Remote: museum-remote.md
+      - Remote Access: museum-remote.md

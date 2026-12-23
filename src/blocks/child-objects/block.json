@@ -1,6 +1,6 @@
 {
     "$schema": "https://schemas.wp.org/trunk/block.json",
-	"apiVersion": 2,
+	"apiVersion": 3,
     "name": "wp-museum/child-objects-block",
     "title": "Child Objects",
     "description": "For displaying child objects of Museum Objects. Only works with Museum object post types",

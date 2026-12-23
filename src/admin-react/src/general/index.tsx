@@ -11,17 +11,21 @@ import { baseRestPath } from "../../../javascript/util";
 import type { AdminOptions } from "../../../types";
 
 type BooleanAdminOptionKey =
-  | "clear_data_on_uninstall"
-  | "show_post_status"
-  | "collection_override_taxonomy";
+  | "wpm_clear_data_on_uninstall"
+  | "wpm_oai_pmh_enabled"
+  | "wpm_show_post_status"
+  | "wpm_collection_override_taxonomy";
 
 const GeneralOptions = () => {
   const [siteOptions, updateSiteOptions] = useState<Partial<AdminOptions>>({});
 
+  const [saveStatus, setSaveStatus] = useState("");
+
   const {
-    clear_data_on_uninstall,
-    show_post_status,
-    collection_override_taxonomy,
+    wpm_clear_data_on_uninstall,
+    wpm_oai_pmh_enabled,
+    wpm_show_post_status,
+    wpm_collection_override_taxonomy,
   } = siteOptions;
 
   useEffect(() => {
@@ -38,11 +42,15 @@ const GeneralOptions = () => {
   };
 
   const doSave = () => {
+    setSaveStatus("");
     apiFetch({
       path: `${baseRestPath}/admin_options`,
       method: "POST",
       data: siteOptions,
-    });
+    }).then(
+      () => setSaveStatus(__("Settings saved.", "wp-museum")),
+      (error: Error) => setSaveStatus(error.message),
+    );
   };
 
   const updateOption = (option: BooleanAdminOptionKey, newValue: boolean) => {
@@ -68,14 +76,17 @@ const GeneralOptions = () => {
               <label className="checkbox-label">
                 <input
                   type="checkbox"
-                  name="clear_data_on_uninstall"
-                  checked={!!clear_data_on_uninstall}
+                  name="wpm_oai_pmh_enabled"
+                  checked={!!wpm_oai_pmh_enabled}
                   onChange={(e) =>
-                    updateOption("clear_data_on_uninstall", e.target.checked)
+                    updateOption("wpm_oai_pmh_enabled", e.target.checked)
                   }
                 />
                 <span className="label-text">
-                  {__("Delete all museum data on uninstall")}
+                  {__(
+                    "Publish an OAI-PMH feed of published objects, for libraries and aggregators to harvest. The feed includes the site's administration email address, as the protocol requires.",
+                    "wp-museum",
+                  )}
                 </span>
               </label>
             </div>
@@ -84,14 +95,14 @@ const GeneralOptions = () => {
               <label className="checkbox-label">
                 <input
                   type="checkbox"
-                  name="show_post_status"
-                  checked={!!show_post_status}
+                  name="wpm_clear_data_on_uninstall"
+                  checked={!!wpm_clear_data_on_uninstall}
                   onChange={(e) =>
-                    updateOption("show_post_status", e.target.checked)
+                    updateOption("wpm_clear_data_on_uninstall", e.target.checked)
                   }
                 />
                 <span className="label-text">
-                  {__("Show post status in admin bar")}
+                  {__("Delete all museum data on uninstall", 'wp-museum')}
                 </span>
               </label>
             </div>
@@ -100,18 +111,34 @@ const GeneralOptions = () => {
               <label className="checkbox-label">
                 <input
                   type="checkbox"
-                  name="collection_override_taxonomy"
-                  checked={!!collection_override_taxonomy}
+                  name="wpm_show_post_status"
+                  checked={!!wpm_show_post_status}
+                  onChange={(e) =>
+                    updateOption("wpm_show_post_status", e.target.checked)
+                  }
+                />
+                <span className="label-text">
+                  {__("Show post status in admin bar", 'wp-museum')}
+                </span>
+              </label>
+            </div>
+
+            <div className="option-item">
+              <label className="checkbox-label">
+                <input
+                  type="checkbox"
+                  name="wpm_collection_override_taxonomy"
+                  checked={!!wpm_collection_override_taxonomy}
                   onChange={(e) =>
                     updateOption(
-                      "collection_override_taxonomy",
+                      "wpm_collection_override_taxonomy",
                       e.target.checked,
                     )
                   }
                 />
                 <span className="label-text">
                   {__(
-                    "Redirect collection taxonomy archive pages to collection posts",
+                    "Redirect collection taxonomy archive pages to collection posts", 'wp-museum'
                   )}
                 </span>
               </label>
@@ -120,8 +147,9 @@ const GeneralOptions = () => {
 
           <div className="action-buttons">
             <Button variant="primary" onClick={doSave}>
-              Save Settings
+              {__("Save Settings", "wp-museum")}
             </Button>
+            <span role="status">{saveStatus}</span>
           </div>
         </>
       )}

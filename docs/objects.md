@@ -1,51 +1,43 @@
 # Objects
 
-*Draft outline. Each section has a note on what it should cover.*
-
-Museum objects are the individual catalogue records: one post per artifact, specimen, instrument, or whatever your [object kinds](object-kinds.md) define.
+Each object is one catalogue record: a post of one of your [object kinds](object-kinds.md), with that kind's fields.
 
 ## Creating an object
 
-<!-- Museum → Objects → Add New (or the kind's own menu entry). What the editor looks like: the Object Fields block, the image box, the sidebar panels. -->
+Go to the kind's menu and choose **Add New**. The edit screen always has the same four parts:
 
-## Catalogue IDs
+1. A **description**, for general text about the object.
+2. **Object Fields**, with every field of the kind.
+3. **Object Image Attachments**, for the image gallery.
+4. **Child Objects**, if the kind has child kinds.
 
-<!-- Where the catalogue ID lives, the optional generator, uniqueness, how it appears in search and the infobox. -->
+The object's collections, tags and featured image are in the sidebar. Save a draft or publish it as you would any post.
 
-## Filling in fields
+## Catalogue numbers
 
-<!-- One subsection per field type. -->
+A kind's **ID Field** holds the catalogue number. If the kind generates numbers automatically, leave the field empty and the next number is filled in when you save. The number is based on the highest one in use with the same prefix.
 
-### Text and rich text
-
-### Dates
-
-### Yes/no flags
-
-### Multiple-choice (factor) fields
-
-### Measurements
-
-### Links
-
-<!-- Mixed internal/external link lists: linking to another object shows its catalogue ID; custom labels. -->
+Site and museum searches find objects by catalogue number as well as by title. The [dashboard](dashboard.md) reports numbers that are missing or used twice.
 
 ## Images
 
-<!-- Attaching images, ordering them, the gallery on the public page, captions and alt text, the "Object Image" and "Object Gallery" blocks for reuse elsewhere. -->
+Use the **Object Image Attachments** block to add images from the media library or upload new ones, and to put them in order. They appear as a gallery on the object's page. Give each image alternative text in the media library, so the gallery works for visitors who use a screen reader.
+
+If you don't set a featured image, the first gallery image is used wherever a thumbnail is needed.
 
 ## Child objects
 
-<!-- Kinds that have child kinds; adding children from the parent's edit screen; how they render on the public page. -->
+For things made of separately catalogued parts, such as a microscope and its lenses:
 
-## Private fields and visibility
+1. Create a kind for the parts and set its **Parent Object** to the main kind.
+2. Edit the main object. The **Child Objects** block has a section for each child kind, where you can add and remove parts.
 
-<!-- Fields marked non-public are only shown to users who can read private posts; draft/private object status. -->
+A part gets its own record and page. The parent's page lists its published parts. Removing a part in the Child Objects block moves its record to the trash.
 
-## The public object page
+## Who can see what
 
-<!-- What the object page shows by default, collection breadcrumbs, and where to change appearance (see Appearance). -->
+Visitors see published objects and public fields only. Drafts, private objects and password-protected objects stay hidden from the site, the search blocks, the REST API and the OAI-PMH feed. See [Roles & Capabilities](roles.md).
 
-## Browsing and bulk editing
+## Quick Browse
 
-<!-- Museum → Objects admin table (filtering, sorting, inline edit) and Quick Browse. -->
+**Quick Browse**, in each kind's menu, lists all objects of that kind in one table, whatever their status. The columns are the title and every field marked *Quick Browse*. Click a heading to sort, or **Export CSV** to download the whole kind in that order.

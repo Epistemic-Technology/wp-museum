@@ -241,44 +241,6 @@ class TestCustomPostType extends WP_UnitTestCase
     }
 
     /**
-     * Test add_to_query method modifies query correctly.
-     */
-    public function test_add_to_query()
-    {
-        $custom_post_type = new CustomPostType([
-            "type" => "test_query",
-            "label" => "Test Query",
-        ]);
-
-        // Create a mock WP_Query
-        $query = $this->getMockBuilder("WP_Query")
-            ->onlyMethods(["get", "set"])
-            ->getMock();
-
-        $query
-            ->expects($this->once())
-            ->method("get")
-            ->with("post_type")
-            ->willReturn(["post"]);
-
-        $query
-            ->expects($this->once())
-            ->method("set")
-            ->with("post_type", ["post", "test_query"]);
-
-        // Use reflection to access private method
-        $reflection = new ReflectionClass($custom_post_type);
-        $add_to_query_method = $reflection->getMethod("add_to_query");
-        $add_to_query_method->setAccessible(true);
-
-        // Mock is_admin() to return false
-        $GLOBALS["current_screen"] = null;
-
-        $result = $add_to_query_method->invoke($custom_post_type, $query);
-        $this->assertInstanceOf("WP_Query", $result);
-    }
-
-    /**
      * Test save_main_metabox method handles post data correctly.
      */
     public function test_save_main_metabox()

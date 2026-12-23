@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import type { Locator } from "@playwright/test";
 import {
   setupMuseumTest,
   deleteAllObjectKinds,
@@ -6,6 +7,7 @@ import {
   createObjectKind,
   postTypeFromSlug,
   dismissEditorModals,
+  editorCanvas,
 } from "./utils";
 
 /**
@@ -69,7 +71,8 @@ test.describe("Object meta tab navigation", () => {
     await dismissEditorModals(page);
 
     // Wait for the object-meta block to render its field rows.
-    const fieldsContainer = page.locator(".object-meta-fields-container");
+    const canvas = await editorCanvas(page);
+    const fieldsContainer = canvas.locator(".object-meta-fields-container");
     await fieldsContainer.waitFor({ state: "visible", timeout: 15000 });
 
     // Wait for one row per field defined above.
@@ -86,7 +89,7 @@ test.describe("Object meta tab navigation", () => {
     // Helper: returns true iff document.activeElement is inside the
     // object-meta-fields-container.
     const focusIsInsideFields = () =>
-      page.evaluate(() => {
+      canvas.locator("body").evaluate(() => {
         const container = document.querySelector(
           ".object-meta-fields-container",
         );
@@ -100,7 +103,7 @@ test.describe("Object meta tab navigation", () => {
     // Helper: a short description of where focus currently is, useful for
     // diagnostics when the test fails.
     const describeFocus = () =>
-      page.evaluate(() => {
+      canvas.locator("body").evaluate(() => {
         const el = document.activeElement;
         if (!el) return "<no active element>";
         const tag = el.tagName.toLowerCase();
@@ -118,7 +121,7 @@ test.describe("Object meta tab navigation", () => {
     // Returns the ordered list of focusable elements inside the field
     // container, as identifiers we can compare against describeFocus().
     const fieldFocusableIds = () =>
-      page.evaluate(() => {
+      canvas.locator("body").evaluate(() => {
         const container = document.querySelector(
           ".object-meta-fields-container",
         );
@@ -174,25 +177,39 @@ test.describe("Object meta tab navigation", () => {
 
     await dismissEditorModals(page);
 
-    const fieldsContainer = page.locator(".object-meta-fields-container");
+    const canvas = await editorCanvas(page);
+    const fieldsContainer = canvas.locator(".object-meta-fields-container");
     await fieldsContainer.waitFor({ state: "visible", timeout: 15000 });
     await expect(fieldsContainer.locator(".object-meta-row")).toHaveCount(
       FIELDS.length,
       { timeout: 15000 },
     );
 
-    const title = page.locator(".editor-post-title__input");
-    const description = page.locator('[data-type="core/paragraph"]').first();
+    const title = canvas.locator(".editor-post-title__input");
+    const description = canvas.locator('[data-type="core/paragraph"]').first();
     const firstInput = fieldsContainer.locator('input[name="field-a"]');
+
+    // WordPress may focus the canvas around the text being edited, so look for
+    // the caret rather than for focus.
+    const expectCaretIn = (target: Locator) =>
+      expect
+        .poll(() =>
+          target.evaluate((el) =>
+            el.contains(
+              el.ownerDocument.defaultView!.getSelection()!.anchorNode,
+            ),
+          ),
+        )
+        .toBe(true);
 
     await title.click();
     await page.keyboard.type("Tab Navigation Test");
-    await expect(title).toBeFocused();
+    await expectCaretIn(title);
 
     // Tab: title -> description paragraph.
     await page.keyboard.press("Tab");
     await page.waitForTimeout(150);
-    await expect(description).toBeFocused();
+    await expectCaretIn(description);
 
     // Tab: description -> first field input.
     await page.keyboard.press("Tab");
@@ -202,11 +219,11 @@ test.describe("Object meta tab navigation", () => {
     // Shift+Tab: first field -> description.
     await page.keyboard.press("Shift+Tab");
     await page.waitForTimeout(150);
-    await expect(description).toBeFocused();
+    await expectCaretIn(description);
 
     // Shift+Tab: description -> title.
     await page.keyboard.press("Shift+Tab");
     await page.waitForTimeout(150);
-    await expect(title).toBeFocused();
+    await expectCaretIn(title);
   });
 });

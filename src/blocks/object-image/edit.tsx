@@ -342,7 +342,7 @@ const ObjectImageEdit = (props: ObjectImageEditProps) => {
 							value={captionText as string}
 							allowedFormats={['core/bold', 'core/italic', 'core/link']}
 							onChange={(content) => setAttributes({ captionText: content })}
-							placeholder={__('Enter caption...')}
+							placeholder={__('Enter caption...', 'wp-museum')}
 						/>
 					}
 				</div>

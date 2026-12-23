@@ -26,7 +26,7 @@ import edit from './edit';
 
 
 registerMuseumBlock( 'wp-museum/embedded-search', {
-	title    : __( 'Embedded Search' ),
+	title    : __( 'Embedded Search', 'wp-museum' ),
 	icon     : museum,
 	category : 'wp-museum',
 	supports : {

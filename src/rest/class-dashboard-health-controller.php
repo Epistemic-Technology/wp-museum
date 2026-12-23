@@ -12,6 +12,8 @@ namespace MikeThicke\WPMuseum;
 
 defined( 'ABSPATH' ) || exit;
 
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- counts across posts and meta that WP_Query can't do. The finished report is cached in a transient.
+
 /**
  * Computes health checks for the admin dashboard's Health panel.
  *
@@ -155,7 +157,7 @@ class Dashboard_Health_Controller extends \WP_REST_Controller {
 			];
 		}
 
-		$db_version = get_site_option( 'wpm_db_version' );
+		$db_version = get_option( 'wpm_db_version' );
 		if ( DB_VERSION !== $db_version ) {
 			$items[] = [
 				'id'       => 'db-version-mismatch',
@@ -244,13 +246,13 @@ class Dashboard_Health_Controller extends \WP_REST_Controller {
 		$items = [];
 
 		if (
-			get_option( 'allow_remote_requests' ) &&
-			get_option( 'allow_unregistered_requests' )
+			get_option( 'wpm_allow_remote_requests' ) &&
+			! get_option( 'wpm_rest_authorized_domains' )
 		) {
 			$items[] = [
 				'id'       => 'remote-unregistered-allowed',
 				'severity' => 'warning',
-				'message'  => __( 'Remote requests are allowed from unregistered domains, so any site can read your collection data.', 'wp-museum' ),
+				'message'  => __( 'Requests are allowed from every website. List the domains that need access to limit them.', 'wp-museum' ),
 				'count'    => null,
 				'link'     => 'admin.php?page=wpm-react-admin-museum-remote',
 			];
@@ -416,12 +418,13 @@ class Dashboard_Health_Controller extends \WP_REST_Controller {
 			$params[]     = $meta_key;
 		}
 
+		// Only placeholders and table names are put together here.
 		$sql =
 			"SELECT COUNT(DISTINCT p.ID) FROM {$wpdb->posts} p " .
 			"WHERE p.post_type = %s AND p.post_status = 'publish' AND (" .
 			implode( ' OR ', $not_exists ) . ')';
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
 		return (int) $wpdb->get_var( $wpdb->prepare( $sql, $params ) );
 	}
 

@@ -24,7 +24,7 @@ const Panel = () => {
     // Preserve existing meta values when updating
     editPost({
       meta: {
-        include_oai_pmh: value,
+        wpm_include_oai_pmh: value,
       },
     });
   };
@@ -38,7 +38,7 @@ const Panel = () => {
     >
       <ToggleControl
         label={__("Include in OAI-PMH", "wp-museum")}
-        checked={meta.include_oai_pmh !== false}
+        checked={meta.wpm_include_oai_pmh !== false}
         onChange={handleToggle}
         help={__(
           "When enabled, this object will be included in OAI-PMH data feeds.",

@@ -22,6 +22,7 @@ import {
   setupMuseumTest,
   createSimpleObjectKind,
   dismissEditorModals,
+  editorCanvas,
 } from "./utils";
 import type { ObjectKind } from "../../src/types";
 
@@ -100,18 +101,18 @@ test.describe("Basic Search block in the editor (#131)", () => {
 
     await page.goto(`/wp-admin/post.php?post=${pageId}&action=edit`);
     await page.waitForLoadState("domcontentloaded");
-    await page.waitForSelector(".block-editor-writing-flow", { timeout: 30000 });
 
     // The welcome-guide overlay swallows pointer events on a fresh install.
     await dismissEditorModals(page);
 
-    const searchInput = page.locator("#wpm-embedded-search-input");
+    const canvas = await editorCanvas(page);
+    const searchInput = canvas.locator("#wpm-embedded-search-input");
     await expect(searchInput).toBeVisible({ timeout: 30000 });
 
     // Change a non-page parameter — the branch that read the undeclared
     // identifier — and run the search.
     await searchInput.fill(`sextant ${RUN_ID}`);
-    await page
+    await canvas
       .locator("button.wpm-embedded-search-button.is-primary")
       .first()
       .click();
@@ -135,21 +136,21 @@ test.describe("Basic Search block in the editor (#131)", () => {
 
     await page.goto(`/wp-admin/post.php?post=${pageId}&action=edit`);
     await page.waitForLoadState("domcontentloaded");
-    await page.waitForSelector(".block-editor-writing-flow", { timeout: 30000 });
     await dismissEditorModals(page);
 
-    const searchInput = page.locator("#wpm-embedded-search-input");
+    const canvas = await editorCanvas(page);
+    const searchInput = canvas.locator("#wpm-embedded-search-input");
     await expect(searchInput).toBeVisible({ timeout: 30000 });
 
     await searchInput.fill(MATCH_TOKEN);
-    await page
+    await canvas
       .locator("button.wpm-embedded-search-button.is-primary")
       .first()
       .click();
 
     // PaginatedObjectList renders ObjectList, which emits one .object-row per
     // result inside .search-results.
-    const resultRows = page.locator(".search-results .object-row");
+    const resultRows = canvas.locator(".search-results .object-row");
     await expect(resultRows).toHaveCount(OBJECT_COUNT, { timeout: 30000 });
     await expect(resultRows.first()).toContainText(MATCH_TOKEN);
   });

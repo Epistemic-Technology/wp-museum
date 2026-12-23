@@ -55,12 +55,12 @@ const FontSizePanel = ( props: FontSizePanelProps ) => {
 
 	return (
 		<PanelBody
-			title       = { __( 'Font Size' ) }
+			title       = { __( 'Font Size', 'wp-museum' ) }
 			initialOpen = { initialOpen }
 		>
 			<PanelRow>
 				<SelectControl
-					label    = { __( 'Title Style' ) }
+					label    = { __( 'Title Style', 'wp-museum' ) }
 					value    = { titleTag }
 					options  = { titleTagOptions }
 					onChange = { ( val: string ) => setAttributes( { titleTag: val } ) }
@@ -68,7 +68,7 @@ const FontSizePanel = ( props: FontSizePanelProps ) => {
 			</PanelRow>
 			<PanelRow>
 				<RangeControlCompat
-					label           = { __( 'Text (em)' ) }
+					label           = { __( 'Text (em)', 'wp-museum' ) }
 					onChange        = { ( val: number ) => val ? setAttributes( { fontSize: val } ) : setAttributes( { fontSize: 1 } ) }
 					min             = '0.25'
 					max             = '2'

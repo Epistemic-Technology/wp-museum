@@ -23,7 +23,7 @@ import { museum } from '../../icons';
 import edit from './edit';
 
 registerMuseumBlock( 'wp-museum/basic-search', {
-	title    : __( 'Basic Search' ),
+	title    : __( 'Basic Search', 'wp-museum' ),
 	icon     : museum,
 	category : 'wp-museum',
 	edit     : edit,

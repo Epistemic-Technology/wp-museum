@@ -80,7 +80,7 @@ class RoutesTest extends BaseRESTTest
     public function test_editor_read_routes()
     {
         // These routes should be accessible by editors
-        $routes = [TEST_REST_NAMESPACE . "/admin_options"];
+        $routes = [TEST_REST_NAMESPACE . "/mobject_kinds"];
 
         foreach ($routes as $route) {
             $this->assertRouteIsAccessible($route, "GET", $this->editor_id);

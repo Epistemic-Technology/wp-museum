@@ -28,9 +28,9 @@ import edit from './edit';
  * Registers the block.
  */
 registerMuseumBlock( 'wp-museum/feature-collection-widget', {
-	title    : __( 'Featured Collection'),
+	title    : __( 'Featured Collection', 'wp-museum'),
 	icon     : museum,
-	category : 'widgets',
+	category : 'wp-museum',
 	edit     : edit,
 	save     : () => null,
 } );

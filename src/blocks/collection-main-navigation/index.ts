@@ -20,7 +20,7 @@ import edit from './edit';
 import { museum } from '../../icons';
 
 registerMuseumBlock( 'wp-museum/collection-main-navigation-block', {
-	title    : __( 'Collection Main Navigation' ),
+	title    : __( 'Collection Main Navigation', 'wp-museum' ),
 	icon     : museum,
 	category : 'wp-museum',
 	edit     : edit,

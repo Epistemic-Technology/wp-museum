@@ -1,40 +1,22 @@
 # Dashboard
 
-The Museum Dashboard (**Museum → Dashboard** in the admin) gives an overview of the site's data and quick access to common tasks.
+**Museum Administration → Dashboard** shows how many objects and collections you have, recent activity, and anything that needs attention.
 
 ## Quick Actions
 
-Shortcuts to the things you do most often:
-
-- **Add `<Kind>`** — one link per object kind, opens a new post of that kind.
-- **Add Collection** — create a new collection.
-- **Manage Object Kinds** — jump to the object kind configuration screen.
-- **Import/Export CSV** — bulk import or export objects.
-
-<!-- ![Quick Actions panel](assets/dashboard/quick-actions.png) -->
+Links to add an object of each kind, add a collection, and manage object kinds.
 
 ## Health
 
-The Health panel runs a set of checks against your site's data and configuration, and flags anything that needs attention. When everything passes, it shows a single green "All checks passed" line.
+These checks run when you open the page. Results are kept for 10 minutes, so a problem you have just fixed may still be listed for a while.
 
-<!-- ![Health panel, all checks passed](assets/dashboard/health-all-clear.png) -->
+| Check | What to do |
+| --- | --- |
+| A museum database table is missing, or the database version doesn't match | Deactivate and reactivate the plugin. |
+| A kind has no fields, or no ID field | Follow the link and edit the kind. |
+| A kind's OAI-PMH mapping is invalid | Correct it under [OAI-PMH](oai-pmh.md). |
+| Requests are allowed from every website | List the domains that need access. See [Remote Access](museum-remote.md). |
+| Objects are missing required fields, a featured image or a gallery | Follow the link to a list of just those objects. |
+| Objects have no catalogue number, or share one | Follow the link. Duplicates are listed next to each other. |
 
-Checks include:
-
-- Missing custom database tables, or a schema version mismatch.
-- Object kinds with no fields defined, or no catalogue ID field set.
-- Invalid OAI-PMH mappings.
-- Remote requests allowed from unregistered domains.
-- Published objects missing required field values.
-- Published objects missing a featured image or gallery, where the kind requires one.
-- Objects with empty or duplicate catalogue IDs.
-
-<!-- ![Health panel with warnings](assets/dashboard/health-warnings.png) -->
-
-Each warning links to where the problem can be fixed:
-
-- Object-level warnings (missing fields, missing images, duplicate catalogue IDs) open the objects list filtered to just the affected objects. For duplicates, the list is sorted by catalogue ID so the duplicate pairs sit next to each other.
-- Kind configuration warnings link directly into that kind's editor.
-- The remote access warning links to the [Museum Remote](museum-remote.md) settings page.
-
-Results are cached for 10 minutes; click **Refresh** on the panel to re-run the checks immediately.
+Only published objects are checked.
