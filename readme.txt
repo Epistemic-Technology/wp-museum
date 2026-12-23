@@ -80,6 +80,14 @@ It is off until you turn it on. It then lists published objects and their public
 
 The JavaScript and CSS in the `react` folder are built from TypeScript and Sass with `@wordpress/scripts`. The source and build instructions are at https://github.com/Epistemic-Technology/wp-museum
 
+== Screenshots ==
+
+1. An object's page, with its collections, fields and image gallery.
+2. A collection's page, with a searchable list of its objects.
+3. The Basic Search block.
+4. Setting up a kind of object and its fields.
+5. Cataloguing an object in the block editor.
+
 == Changelog ==
 
 = 0.10.0 =
@@ -91,6 +99,9 @@ The JavaScript and CSS in the `react` folder are built from TypeScript and Sass 
 * "Include Sub Collections" now works.
 * Deleting the plugin removes all museum data, if you have asked it to.
 * Options and settings now have the plugin's prefix. Existing ones are converted automatically.
+* Objects added at the same moment are no longer repeated or left out between pages of results.
+* Field values can be saved through the REST API with an application password.
+* The blocks work in the WordPress 7.2 editor.
 * Removed the unfinished CSV import, and settings that had no effect.
 * Tested with WordPress 7.2.
 

@@ -49,6 +49,9 @@ tree. `./release.sh --minor` (or `--major`, `--patch`, `--current`) also tags th
 version and drafts a GitHub release. Add the version to the changelog in
 `readme.txt` first.
 
+The icon, banner and screenshots for the WordPress.org listing are in
+`.wordpress-org/`. They go in the plugin's SVN `assets` folder, not in the zip.
+
 ### Lando (alternative)
 
 All existing `lando <cmd>` tooling continues to work against the same config.
