@@ -12,6 +12,8 @@ namespace MikeThicke\WPMuseum;
 
 defined( 'ABSPATH' ) || exit;
 
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- counts across posts and meta that WP_Query can't do. The finished report is cached in a transient.
+
 /**
  * Computes health checks for the admin dashboard's Health panel.
  *

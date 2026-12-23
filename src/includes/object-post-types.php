@@ -25,6 +25,7 @@ defined( 'ABSPATH' ) || exit;
 function create_mobject_post_types() {
 	global $wpdb;
 	$kind_kinds_table = $wpdb->prefix . WPM_PREFIX . 'mobject_kinds';
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- the plugin's own table. Read afresh because a stale list would unregister post types.
 	$kind_rows        = $wpdb->get_results(
 		$wpdb->prepare( 'SELECT * FROM %i', $kind_kinds_table )
 	);
@@ -137,7 +138,9 @@ function link_objects_by_id( $content ) {
 					$args  = [
 						'post_type'   => $kind->type_name,
 						'post_status' => 'publish',
+						// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- looks up objects or collections by a value kept in post meta.
 						'meta_key'    => $id_field->slug,
+						// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- looks up objects or collections by a value kept in post meta.
 						'meta_value'  => $match,
 					];
 					$posts = get_posts( $args );

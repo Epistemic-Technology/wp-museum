@@ -665,6 +665,7 @@ function get_oai_posts( $args ) {
 		'posts_per_page' => -1,
 		'orderby'        => 'modified',
 		'order'          => 'ASC',
+		// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- looks up objects or collections by a value kept in post meta.
 		'meta_query'     => [
 			'relation' => 'OR',
 			[
@@ -719,6 +720,7 @@ function get_oai_posts( $args ) {
 					true
 				);
 				if ( $collection_term_id ) {
+					// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- collections are a taxonomy.
 					$query_args['tax_query'] = [
 						[
 							'taxonomy'         => WPM_PREFIX . 'collection_tax',
@@ -801,7 +803,9 @@ function get_post_by_oai_identifier( $identifier ): \WP_Post|null|\WP_Error {
 			$args  = [
 				'post_type'    => $kind->type_name,
 				'post_status'  => 'publish',
+				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- looks up objects or collections by a value kept in post meta.
 				'meta_key'     => $mappings->identifier['field'],
+				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- looks up objects or collections by a value kept in post meta.
 				'meta_value'   => $search_identifier,
 				'meta_compare' => '=',
 			];
@@ -901,7 +905,9 @@ function output_header( $post ) {
 		$collection_post = get_posts(
 			[
 				'post_type'      => WPM_PREFIX . 'collection',
+				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- looks up objects or collections by a value kept in post meta.
 				'meta_key'       => WPM_PREFIX . 'collection_term_id',
+				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- looks up objects or collections by a value kept in post meta.
 				'meta_value'     => $term->term_id,
 				'posts_per_page' => 1,
 			]

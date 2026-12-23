@@ -31,6 +31,8 @@ namespace MikeThicke\WPMuseum;
 
 defined( 'ABSPATH' ) || exit;
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- WordPress includes this file inside a function, so these variables are local.
+
 $columns        = $attributes['columns'];
 $objectURL      = $attributes['objectURL'] ?? null;
 $imgData        = $attributes['imgData'];

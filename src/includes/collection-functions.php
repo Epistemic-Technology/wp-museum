@@ -339,6 +339,7 @@ function query_associated_objects(
 	if ( 1 === $show_all ) {
 		$collection_query = new \WP_Query(
 			[
+				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- collections are a taxonomy.
 				'tax_query'      => $tax_query,
 				'posts_per_page' => -1,
 				'post_status'    => $post_status,
@@ -346,7 +347,9 @@ function query_associated_objects(
 			]
 		);
 	} else {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only reads the address; nothing is saved.
 		if ( is_null( $page_num ) && isset( $_GET['page'] ) ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only reads the address; nothing is saved.
 			$page_num = intval( $_GET['page'] );
 		} else {
 			$page_num = get_query_var( 'page' );
@@ -354,6 +357,7 @@ function query_associated_objects(
 		$posts_per_page   = $display_options['posts_per_page'] ?? DEF_POSTS_PER_PAGE;
 		$collection_query = new \WP_Query(
 			[
+				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- collections are a taxonomy.
 				'tax_query'      => $tax_query,
 				'posts_per_page' => $posts_per_page,
 				'paged'          => $page_num,
@@ -425,6 +429,7 @@ function get_object_collections( $post_id ) {
 			'post_type'      => WPM_PREFIX . 'collection',
 			'post_status'    => 'publish',
 			'posts_per_page' => 1,
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- looks up objects or collections by a value kept in post meta.
 			'meta_query'     => [
 				[
 					'key'   => WPM_PREFIX . 'collection_term_id',
@@ -469,6 +474,7 @@ function get_collection_post_for_term( $term_id ) {
 			'post_type'      => WPM_PREFIX . 'collection',
 			'post_status'    => 'publish',
 			'posts_per_page' => 1,
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- looks up objects or collections by a value kept in post meta.
 			'meta_query'     => [
 				[
 					'key'   => WPM_PREFIX . 'collection_term_id',

@@ -9,6 +9,8 @@ namespace MikeThicke\WPMuseum;
 
 defined( 'ABSPATH' ) || exit;
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- WordPress includes this file inside a function, so these variables are local.
+
 global $post;
 
 if ( ! in_the_loop() || ! is_singular( get_object_type_names() ) ) {
@@ -98,6 +100,7 @@ foreach ( $fields as $field ) {
 		// entity-escaped by the editor. Decoding turns "&lt;" inside a
 		// URL back into a literal "<", which the browser then parses as
 		// the start of a new tag and the anchor blows up (#116).
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own filter, applied on purpose.
 		$custom_fields_html .= apply_filters( 'the_content', $field_text, true );
 	}
 	$custom_fields_html .= '</div>';

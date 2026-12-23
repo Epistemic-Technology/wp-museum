@@ -9,6 +9,8 @@ namespace MikeThicke\WPMuseum;
 
 defined( 'ABSPATH' ) || exit;
 
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- fields live in the plugin's own table. These queries write it, or check it just before writing, which needs current data.
+
 /**
  * Class representing a single museum object field.
  */

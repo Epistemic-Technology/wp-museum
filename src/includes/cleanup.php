@@ -52,6 +52,7 @@ function clean_up_site(): bool {
 	$post_types   = get_object_type_names();
 	$post_types[] = WPM_PREFIX . 'collection';
 	foreach ( $post_types as $post_type ) {
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- runs once, on uninstall.
 		$post_ids = $wpdb->get_col(
 			$wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type = %s", $post_type )
 		);
@@ -79,6 +80,7 @@ function clean_up_site(): bool {
 	delete_mobject_fields_table();
 	delete_remote_clients_table();
 
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- runs once, on uninstall.
 	$option_names = $wpdb->get_col(
 		$wpdb->prepare(
 			"SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s",

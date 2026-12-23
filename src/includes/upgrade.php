@@ -48,6 +48,7 @@ function migrate_unprefixed_names() {
 
 	delete_option( 'allow_unregistered_requests' ); // Never had any effect.
 
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- runs once, when the plugin is updated.
 	$wpdb->update(
 		$wpdb->term_taxonomy,
 		[ 'taxonomy' => WPM_PREFIX . 'collection_tag' ],
@@ -85,6 +86,7 @@ function prefix_meta_key( string $key, array $post_types ) {
 	global $wpdb;
 
 	foreach ( $post_types as $post_type ) {
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- runs once, when the plugin is updated.
 		$post_ids = $wpdb->get_col(
 			$wpdb->prepare(
 				"SELECT DISTINCT pm.post_id FROM {$wpdb->postmeta} pm

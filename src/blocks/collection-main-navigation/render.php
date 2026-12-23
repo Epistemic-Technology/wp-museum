@@ -13,6 +13,8 @@ namespace MikeThicke\WPMuseum;
 
 defined( 'ABSPATH' ) || exit;
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- WordPress includes this file inside a function, so these variables are local.
+
 $tags = isset( $attributes['tags'] ) && is_array( $attributes['tags'] )
 	? array_map( 'sanitize_title', $attributes['tags'] )
 	: [ '_all' ];

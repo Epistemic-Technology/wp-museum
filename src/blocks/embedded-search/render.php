@@ -14,6 +14,8 @@ namespace MikeThicke\WPMuseum;
 
 defined( 'ABSPATH' ) || exit;
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- WordPress includes this file inside a function, so these variables are local.
+
 $search_page_url     = isset( $attributes['searchPageURL'] ) ? trim( (string) $attributes['searchPageURL'] ) : '';
 $advanced_search_url = isset( $attributes['advancedSearchURL'] ) ? trim( (string) $attributes['advancedSearchURL'] ) : '';
 $show_title_toggle   = ! empty( $attributes['showTitleToggle'] );

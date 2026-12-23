@@ -9,6 +9,8 @@ namespace MikeThicke\WPMuseum;
 
 defined( 'ABSPATH' ) || exit;
 
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- this file manages the plugin's own tables, which WordPress has no functions for. Lookups that repeat within a request are cached; the rest must read current data.
+
 /**
  * Checks whether site database schema is up-to-date and updates if not.
  */
@@ -408,25 +410,6 @@ function update_kind( $kind_id, $data ) {
 		$data['name'] = ObjectKind::name_from_label( $data['label'] );
 	}
 	return $wpdb->update( $table_name, $data, [ 'kind_id' => $kind_id ] );
-}
-
-/**
- * Delete museum object kind from database.
- *
- * @param string/int $kind_id The object kind to be deleted.
- *
- * @return bool True if delete is successful.
- */
-function delete_kind( $kind_id ) {
-	global $wpdb;
-	$table_name = $wpdb->prefix . WPM_PREFIX . 'mobject_kinds';
-	$result     = $wpdb->delete( $table_name, [ 'kind_id' => $kind_id ] );
-	if ( $result > 0 ) {
-		$table_name = $wpdb->prefix . WPM_PREFIX . 'mobject_fields';
-		$result     = $wpdb->delete( $table_name, [ 'kind_id' => $kind_id ] );
-		return true;
-	}
-	return false;
 }
 
 /**

@@ -220,7 +220,9 @@ function get_object_post_from_id( $kind, $cat_id, $post_status = 'any' ) {
 	$args  = [
 		'post_type'   => $kind->type_name,
 		'post_status' => $post_status,
+		// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- looks up objects or collections by a value kept in post meta.
 		'meta_key'    => $id_field->slug,
+		// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- looks up objects or collections by a value kept in post meta.
 		'meta_value'  => $cat_id,
 	];
 	$posts = get_posts( $args );

@@ -115,6 +115,7 @@ function get_collection_term_objects( $term_id, $post_status = 'publish', $inclu
 		'post_type'      => $mobject_kinds,
 		'post_status'    => $post_status,
 		'posts_per_page' => -1,
+		// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- collections are a taxonomy.
 		'tax_query'      => array(
 			array(
 				'taxonomy'         => WPM_PREFIX . 'collection_tax',
@@ -142,6 +143,7 @@ function unpublished_collection_term_ids(): array {
 	global $wpdb;
 	return array_map(
 		'intval',
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one indexed lookup, only for visitors' requests for collection terms; a stale answer could reveal an unpublished collection.
 		$wpdb->get_col(
 			$wpdb->prepare(
 				"SELECT pm.meta_value FROM {$wpdb->postmeta} pm
@@ -162,6 +164,7 @@ function unpublished_collection_term_ids(): array {
  */
 function hide_unpublished_collection_terms( $args ) {
 	if ( ! current_user_can( WPM_PREFIX . 'edit_objects' ) ) {
+		// phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- terms, not posts, and only the few unpublished collections.
 		$args['exclude'] = array_merge(
 			wp_parse_id_list( $args['exclude'] ?? [] ),
 			unpublished_collection_term_ids()

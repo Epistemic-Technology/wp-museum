@@ -527,6 +527,7 @@ function migration_admin_notice() {
 	}
 
 	// Check for category to collection migration completion.
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only reads the address; nothing is saved.
 	$migration_complete = isset( $_GET['migration_complete'] ) ? absint( $_GET['migration_complete'] ) : 0;
 	if ( 1 === $migration_complete ) {
 		$log_url = wp_nonce_url(
@@ -543,6 +544,7 @@ function migration_admin_notice() {
 	}
 
 	// Check for collection term migration completion.
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only reads the address; nothing is saved.
 	$term_migration_complete = isset( $_GET['term_migration_complete'] ) ? absint( $_GET['term_migration_complete'] ) : 0;
 	if ( 1 === $term_migration_complete ) {
 		$log_url = wp_nonce_url(

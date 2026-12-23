@@ -9,6 +9,8 @@ namespace MikeThicke\WPMuseum;
 
 defined( 'ABSPATH' ) || exit;
 
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- kinds live in the plugin's own table. These queries write it, clearing the cache, or check that a name is free, which needs current data.
+
 /**
  * Class representing a single museum object kind.
  */

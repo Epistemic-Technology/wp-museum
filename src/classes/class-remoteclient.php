@@ -14,6 +14,8 @@ namespace MikeThicke\WPMuseum;
 
 defined( 'ABSPATH' ) || exit;
 
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.NoCaching -- clients are read only on the settings screen and when one registers, and a cached list could let a blocked client through.
+
 /**
  * Class representing a remote museum client.
  */

@@ -98,6 +98,7 @@ function combine_post_data( $post ) {
 
 	$default_post_data                      = $post->to_array();
 	$default_post_data['post_content']      =
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress's own filter, applied on purpose.
 		apply_filters( 'the_content', get_the_content( null, false, $post ) );
 	$default_post_data['post_status_label'] =
 		get_post_status_object( $default_post_data['post_status'] )->label;

@@ -89,11 +89,15 @@ add_action( 'init', __NAMESPACE__ . '\register_object_meta_block', 50 );
  * and this occurs in the init hook where the post object is not yet available.
  */
 function calculate_post_type_in_editor(): string|false {
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only reads the address; nothing is saved.
 	if ( isset( $_GET['post_type'] ) ) {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only reads the address; nothing is saved.
 		return sanitize_key( wp_unslash( $_GET['post_type'] ) );
 	}
 
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only reads the address; nothing is saved.
 	if ( isset( $_GET['post'] ) ) {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only reads the address; nothing is saved.
 		$post_id = intval( wp_unslash( $_GET['post'] ) );
 		if ( $post_id ) {
 			return get_post_type( $post_id );
