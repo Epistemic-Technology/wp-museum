@@ -1,37 +1,55 @@
 # Object Kinds & Fields
 
-Object **kinds** are the types of museum objects your site catalogs — for example *Artifacts*, *Specimens*, or *Scientific Instruments*. Each kind is a dynamically registered custom post type with its own set of custom fields.
+An object **kind** is a type of thing your museum catalogues, such as *Artifact*, *Specimen* or *Scientific Instrument*. Each kind has its own fields and its own menu in the WordPress admin.
 
-## Creating an object kind
+## Creating a kind
 
-1. Go to **Museum → Object Kinds** in the admin.
-2. Click **Add New Kind**.
-3. Give it a label (singular and plural) and an identifier.
-4. Save.
+1. Go to **Museum Administration → Objects**.
+2. Click **Add New Object Type**.
+3. Fill in the object settings and add fields (below).
+4. Save. The kind appears in the admin menu.
 
-Once saved, the kind appears in the admin sidebar as its own post type.
+| Setting | What it does |
+| --- | --- |
+| Object Name, Object Name (Plural) | The names used in menus and headings. You can change them at any time. |
+| Description | A note about what belongs in this kind. |
+| Parent Object | Makes this a kind of *part*. Its objects are added from their parent's edit screen, not from a menu. See [Child objects](objects.md#child-objects). |
+| ID Field | The field that holds the catalogue number. |
+| Auto-generate ID when empty | Fills in the next number when an object is saved without one. **Prefix** and **Pad to digits** control the format: `OBJ-` and `4` give `OBJ-0001`. |
+| Must have featured image, Must have image gallery | The [dashboard](dashboard.md) reports published objects without them. |
+| Exclude from the site search | Leaves these objects out of your theme's search results. The museum search blocks still find them. |
 
-## Defining custom fields
+## Fields
 
-Each kind has its own set of fields. From an object kind's edit screen:
+Click **Add New Field**, give it a label and choose its type.
 
-1. Add fields with a name, type (text, number, select, etc.), and any per-type options.
-2. Reorder fields as needed.
-3. Save.
+| Type | For |
+| --- | --- |
+| Plain Text | Short text, with an optional maximum length. |
+| Rich Text | Longer text with bold, italics and links. |
+| Date | A calendar date. |
+| Measure | One or more numbers with a unit, such as *height, width, depth* in *cm*. |
+| Factor | One choice from a list you define. |
+| Multiple Factor | Any number of choices from a list. |
+| Flag | Yes or no. |
+| Links | A list of links to other objects, pages or websites. |
 
-Field definitions automatically generate:
+Every field also has these options:
 
-- Form controls in the object edit screen.
-- REST API endpoints (see [REST API](rest-api.md)).
-- Block attributes for display blocks like the object infobox.
+- **Public**: whether visitors see it. Non-public fields are shown only to signed-in users who can edit others' objects, and visitors can't search them.
+- **Required**: the editor warns while it is empty, and the dashboard counts published objects without it.
+- **Quick Browse**: shows it as a column on the kind's [Quick Browse](objects.md#quick-browse) screen.
+- **Help Text** and **Detailed Instructions**: guidance for the people doing the cataloguing.
+- **Public Description**: an explanation for visitors. **Appearance → Customize** controls [how it is shown](appearance.md).
+- **Field Schema**: a pattern (a regular expression) the value should match, such as `\d{4}\.\d+`. On the ID field it also turns matching catalogue numbers in your site's posts and pages into links to those objects.
 
-!!! tip
-    Field changes propagate immediately — no rebuild or cache flush required.
+!!! note
+    Renaming a kind or field changes only its label, so no data is lost. Deleting a field removes it from the edit screen and the site.
 
-## Importing and exporting kinds
+## The starter kind
 
-Object kinds (and their fields) can be exported and re-imported as JSON, which makes it easy to copy a configuration between sites or to keep a backup of your schema.
+New sites begin with a kind called *Object*, with fields for Catalogue Number, Location, Date Manufactured, Date Examined (not public) and Related. Edit it, rename it or delete it as you like.
 
-## Default kind
+## Copying kinds between sites
 
-New installations include a default object kind to give you something to play with. You can edit, rename, or delete it freely.
+See [Import & Export](import-export.md#object-kinds).

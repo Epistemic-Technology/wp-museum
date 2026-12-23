@@ -1,23 +1,37 @@
 # Troubleshooting
 
-*Draft outline.*
+Start with the health checks on **Museum Administration → Dashboard**. The [Dashboard](dashboard.md#health) page explains each one.
 
-## Dashboard health checks
+## Object or collection pages give a "not found" error
 
-<!-- What each check on Museum → Dashboard means and how to fix it. -->
+Go to **Settings → Permalinks** and click **Save Changes**. This rebuilds WordPress's list of addresses.
 
-## Object pages show no fields or images
+## An object's page shows no fields or images
 
-<!-- Permalink settings, template choice, the Object Fields block missing from the post. -->
+- Check that the field is marked **Public** in the kind's settings.
+- Edit the object and check that it has an **Object Fields** block. Objects created by an import may not.
+- If you use a custom theme template, make sure it outputs the post's content.
+- For images, check that **Display image gallery** is on in the [Customizer](appearance.md#customizer-options).
 
-## Search returns nothing
+## A search finds nothing
 
-<!-- Objects not published, search page not pointed at by the embedded box, caching. -->
+- Only published objects are found.
+- The search may be limited to titles. Untick **Only search titles**.
+- Check that the Embedded Search block has the address of a page with a Basic or Advanced Search block.
+- If your site uses a page cache, make sure it doesn't ignore query strings.
 
-## Blocks are missing from the inserter
+## A block isn't in the inserter
 
-<!-- Plugin not active, block editor disabled, kind not yet saved. -->
+Object Fields, Object Image Attachments and Child Objects appear only when editing an object. Object pages have a fixed layout, so you can't add other blocks to them.
+
+## A block shows out-of-date details
+
+Object Image, Gallery and Infobox blocks keep a copy of the object's details. Choose the object again in the block to refresh it.
+
+## The OAI-PMH address gives a "not found" error
+
+Turn the feed on under **Museum Administration → General**, then save your permalinks as above.
 
 ## Getting help
 
-<!-- Where to report issues: https://github.com/Epistemic-Technology/wp-museum/issues -->
+Report problems on the [issue tracker](https://github.com/Epistemic-Technology/wp-museum/issues). Include your WordPress and PHP versions, which are on the museum dashboard.

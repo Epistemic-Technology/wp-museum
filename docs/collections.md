@@ -1,22 +1,27 @@
 # Collections
 
-Collections group museum objects into themed sets — for example *Optical Instruments*, *Mesozoic Fossils*, or a temporary exhibit. They are implemented as a custom post type (`wpm_collection`) backed by a dedicated custom taxonomy (`wpm_collection_tax`) that replaces standard WordPress categories for museum objects.
+Collections group objects of any kind: *Optical Instruments*, *Recent Acquisitions*, a temporary exhibit. An object can be in several.
 
 ## Creating a collection
 
-1. Go to **Collections → Add New** in the admin.
-2. Add a title and description.
-3. Optionally choose a parent collection to nest it.
+1. Go to **Collections → Add New**.
+2. Give it a title and description. New collections already contain a [Collection Objects](blocks.md#collection-objects) block, which lists the objects on the collection's page.
+3. To nest it, choose a **Parent** in the sidebar.
 4. Publish.
 
-## Adding objects to a collection
+## Adding objects
 
-From any museum object's edit screen, assign it to one or more collections from the Collections sidebar panel. Objects can belong to multiple collections.
+Edit the object and tick its collections in the sidebar. New collections appear there after their first save, so you can fill one before publishing it.
 
-## Hierarchy
+## Collection settings
 
-Collections support arbitrary parent/child nesting. This is useful for breaking large collections into sub-collections (e.g. *Optical Instruments → Telescopes → Refractors*).
+The **Collection Settings** panel in the editor sidebar has two options:
 
-## Displaying collections
+- **Automatically Add Objects to Collection**: instead of choosing objects one at a time, the collection shows every object with any of the tags you list.
+- **Include Sub Collections**: also shows the objects of the collections nested inside this one.
 
-Use the [Collection Objects](blocks.md#collection-objects) and [Collection Main Navigation](blocks.md#collection-main-navigation) blocks to embed collections in posts and pages.
+## Showing collections on your site
+
+- [Collection Main Navigation](blocks.md#collection-main-navigation) lists your collections.
+- [Collection](blocks.md#collection) features one collection in a post or page.
+- [Featured Collection](blocks.md#featured-collection) shows the collections of the object being viewed.

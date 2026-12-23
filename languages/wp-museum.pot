@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Museum for WordPress 0.8.0\n"
+"Project-Id-Version: Museum for WordPress 0.10.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wp-museum\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-05-07T15:51:27+00:00\n"
+"POT-Creation-Date: 2026-12-23T21:25:52+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wp-museum\n"
@@ -21,12 +21,12 @@ msgstr ""
 
 #. Plugin URI of the plugin
 #: wp-museum.php
-msgid "https://github.com/mikethicke/wp-museum"
+msgid "https://github.com/Epistemic-Technology/wp-museum"
 msgstr ""
 
 #. Description of the plugin
 #: wp-museum.php
-msgid "Manages a database of museum objects."
+msgid "Catalogue museum objects with your own fields and image galleries, group them into collections, and show and search them with blocks."
 msgstr ""
 
 #. Author of the plugin
@@ -36,917 +36,1469 @@ msgstr ""
 
 #. Author URI of the plugin
 #: wp-museum.php
-msgid "http://www.mikethicke.com"
+msgid "https://www.mikethicke.com"
 msgstr ""
 
-#: src/admin/customization.php:178
-msgid "Use Template?"
+#: admin-react/admin-react.php:60
+#: admin-react/admin-react.php:61
+msgid "Museum Administration"
 msgstr ""
 
-#: src/admin/customization.php:191
-msgid "Show collections breadcrumbs"
+#: admin-react/admin-react.php:71
+#: admin-react/admin-react.php:72
+msgid "Dashboard"
 msgstr ""
 
-#: src/admin/customization.php:200
-msgid "Collections separator"
+#: admin-react/admin-react.php:80
+#: admin-react/admin-react.php:81
+msgid "General"
 msgstr ""
 
-#: src/admin/customization.php:217
-msgid "Field label font weight"
+#: admin-react/admin-react.php:89
+#: admin-react/admin-react.php:90
+msgid "Objects"
 msgstr ""
 
-#: src/admin/customization.php:223
-msgid "Bold"
+#: admin-react/admin-react.php:98
+#: admin-react/admin-react.php:99
+msgid "Remote Access"
 msgstr ""
 
-#: src/admin/customization.php:224
-#: src/admin/customization.php:265
-msgid "Normal"
+#: admin-react/admin-react.php:107
+#: admin-react/admin-react.php:108
+msgid "OAI-PMH"
 msgstr ""
 
-#: src/admin/customization.php:231
-msgid "Field label color"
-msgstr ""
-
-#: src/admin/customization.php:240
-msgid "Field text color"
-msgstr ""
-
-#: src/admin/customization.php:249
-msgid "Short description field max length"
-msgstr ""
-
-#: src/admin/customization.php:258
-msgid "Display yes/no fields as"
-msgstr ""
-
-#: src/admin/customization.php:264
-msgid "List"
-msgstr ""
-
-#: src/admin/customization.php:272
-msgid "Display image gallery"
-msgstr ""
-
-#: src/admin/customization.php:281
-msgid "Image gallery position"
-msgstr ""
-
-#: src/admin/customization.php:287
-msgid "Top"
-msgstr ""
-
-#: src/admin/customization.php:288
-msgid "Bottom"
-msgstr ""
-
-#: src/admin/customization.php:289
-#: src/admin/customization.php:402
-msgid "Left"
-msgstr ""
-
-#: src/admin/customization.php:290
-#: src/admin/customization.php:403
-msgid "Right"
-msgstr ""
-
-#: src/admin/customization.php:297
-msgid "Image gallery margin (px)"
-msgstr ""
-
-#: src/admin/customization.php:306
-msgid "Image margin (px)"
-msgstr ""
-
-#: src/admin/customization.php:315
-msgid "Image border width (px)"
-msgstr ""
-
-#: src/admin/customization.php:324
-msgid "Image border color"
-msgstr ""
-
-#: src/admin/customization.php:333
-msgid "Image maximum width (px)"
-msgstr ""
-
-#: src/admin/customization.php:342
-msgid "Image maximum height (px)"
-msgstr ""
-
-#: src/admin/customization.php:355
-msgid "View collection description"
-msgstr ""
-
-#: src/admin/customization.php:361
-msgid "Always"
-msgstr ""
-
-#: src/admin/customization.php:362
-msgid "Toggle"
-msgstr ""
-
-#: src/admin/customization.php:369
-msgid "Alternate list background color"
-msgstr ""
-
-#: src/admin/customization.php:378
-msgid "List background color #1"
-msgstr ""
-
-#: src/admin/customization.php:387
-msgid "List background color #2"
-msgstr ""
-
-#: src/admin/customization.php:396
-msgid "Thumbnail position"
-msgstr ""
-
-#: src/admin/customization.php:410
-msgid "Show thumbnails for list images"
-msgstr ""
-
-#: src/admin/customization.php:419
-msgid "List thumbnail max height"
-msgstr ""
-
-#: src/admin/customization.php:428
-msgid "List thumbnail max width"
-msgstr ""
-
-#: src/admin/customization.php:437
-msgid "Excerpt max length"
-msgstr ""
-
-#: src/admin/customization.php:446
-msgid "Excerpt font size (em)"
-msgstr ""
-
-#: src/admin/customization.php:455
-msgid "Excerpt line height (em)"
-msgstr ""
-
-#: src/admin/customization.php:464
-msgid "Object excerpts to display per page"
-msgstr ""
-
-#: src/admin/import-export.php:26
-msgid "Failed nonce check"
-msgstr ""
-
-#: src/admin/import-export.php:30
-#: src/admin/object-admin-functions.php:370
-msgid "You do not have sufficient permissions to access this page."
-msgstr ""
-
-#: src/admin/import-export.php:38
-msgid "Invalid object kind."
-msgstr ""
-
-#: src/admin/import-export.php:336
-#: src/admin/object-admin-functions.php:61
-#: src/admin/object-admin-functions.php:242
-#: src/admin/object-admin-functions.php:324
-#: src/admin/object-admin-functions.php:349
-#: src/admin/object-admin-functions.php:388
-#: src/admin/object-admin-functions.php:768
-#: src/admin/quick-browse.php:74
-#: src/includes/object-ajax.php:20
-msgid "Failed nonce check."
-msgstr ""
-
-#: src/admin/import-export.php:345
-msgid "Cannot write to uploads directory. Make sure file permissions are set correctly."
-msgstr ""
-
-#: src/admin/import-export.php:354
-msgid "Conflict writing to uploads directory. A file already exists with the name "
-msgstr ""
-
-#: src/admin/import-export.php:424
-msgid "Error copying image files to temp directory."
-msgstr ""
-
-#: src/admin/object-admin-functions.php:327
-msgid "Tried to delete kind, but kind_id not set."
-msgstr ""
-
-#: src/admin/object-admin-functions.php:352
-msgid "Tried to delete image backup, but item name not set."
-msgstr ""
-
-#: src/admin/object-admin-functions.php:425
-msgid "All objects must have a name."
-msgstr ""
-
-#: src/admin/object-admin-functions.php:433
-msgid "Error creating object."
-msgstr ""
-
-#: src/admin/quick-browse.php:45
-msgid "quick_browse: PHP_SELF not set."
-msgstr ""
-
-#: src/admin/quick-browse.php:49
-msgid "quick_browse: post_type needs to be set to display Quick Browse table."
-msgstr ""
-
-#: src/admin/quick-browse.php:81
-msgid "No fields selected for quick browse in object admin."
-msgstr ""
-
-#. translators: %s: error message from the database layer.
-#: src/admin/quick-browse.php:184
-#, php-format
-msgid "Error retrieving museum objects: %s"
-msgstr ""
-
-#: src/admin/quick-browse.php:187
-msgid "Database Error"
-msgstr ""
-
-#: src/blocks/blocks.php:252
+#: admin/customization.php:121
+#: blocks/blocks.php:205
 msgid "Museum"
 msgstr ""
 
-#: src/includes/collection-taxonomy.php:22
+#: admin/customization.php:127
+msgid "Museum Objects"
+msgstr ""
+
+#: admin/customization.php:134
+#: includes/collection-post-type.php:24
+#: includes/collection-taxonomy.php:36
+msgid "Collections"
+msgstr ""
+
+#: admin/customization.php:152
+msgid "Show collections breadcrumbs"
+msgstr ""
+
+#: admin/customization.php:161
+msgid "Collections separator"
+msgstr ""
+
+#: admin/customization.php:178
+msgid "Field label font weight"
+msgstr ""
+
+#: admin/customization.php:184
+msgid "Bold"
+msgstr ""
+
+#: admin/customization.php:185
+#: admin/customization.php:221
+msgid "Normal"
+msgstr ""
+
+#: admin/customization.php:194
+msgid "Field label color"
+msgstr ""
+
+#: admin/customization.php:205
+msgid "Field text color"
+msgstr ""
+
+#: admin/customization.php:214
+msgid "Display yes/no fields as"
+msgstr ""
+
+#: admin/customization.php:220
+msgid "List"
+msgstr ""
+
+#: admin/customization.php:228
+msgid "Show field descriptions to readers"
+msgstr ""
+
+#: admin/customization.php:229
+msgid "How the \"Public Description\" set on each field is shown on the public object page."
+msgstr ""
+
+#: admin/customization.php:235
+msgid "Don't show"
+msgstr ""
+
+#: admin/customization.php:236
+msgid "Inline above the value"
+msgstr ""
+
+#: admin/customization.php:237
+msgid "Collapsible \"What's this?\" expander"
+msgstr ""
+
+#: admin/customization.php:238
+msgid "Tooltip on hover of the field label"
+msgstr ""
+
+#: admin/customization.php:245
+msgid "Display image gallery"
+msgstr ""
+
+#: admin/customization.php:254
+msgid "Image gallery position"
+msgstr ""
+
+#: admin/customization.php:260
+msgid "Top"
+msgstr ""
+
+#: admin/customization.php:261
+msgid "Bottom"
+msgstr ""
+
+#: admin/customization.php:262
+msgid "Left"
+msgstr ""
+
+#: admin/customization.php:263
+msgid "Right"
+msgstr ""
+
+#: admin/customization.php:270
+msgid "Image gallery margin (px)"
+msgstr ""
+
+#: admin/customization.php:279
+msgid "Image margin (px)"
+msgstr ""
+
+#: admin/customization.php:288
+msgid "Image border width (px)"
+msgstr ""
+
+#: admin/customization.php:299
+msgid "Image border color"
+msgstr ""
+
+#: admin/customization.php:308
+msgid "Image maximum width (px)"
+msgstr ""
+
+#: admin/customization.php:317
+msgid "Image maximum height (px)"
+msgstr ""
+
+#: admin/customization.php:330
+msgid "Objects to load for a Collection block"
+msgstr ""
+
+#: admin/health-list-filters.php:217
+msgid "catalogue ID"
+msgstr ""
+
+#: admin/health-list-filters.php:226
+msgid "published objects missing required field values"
+msgstr ""
+
+#: admin/health-list-filters.php:227
+msgid "published objects without a featured image"
+msgstr ""
+
+#: admin/health-list-filters.php:228
+msgid "published objects with an empty image gallery"
+msgstr ""
+
+#. translators: %s: catalogue ID field name
+#: admin/health-list-filters.php:231
+#, php-format
+msgid "published objects with no %s"
+msgstr ""
+
+#. translators: %s: catalogue ID field name
+#: admin/health-list-filters.php:236
+#, php-format
+msgid "objects whose %s is shared with another object, sorted so duplicates are adjacent"
+msgstr ""
+
+#. translators: %s: description of the active health filter
+#: admin/health-list-filters.php:246
+#, php-format
+msgid "Health filter active: showing only %s."
+msgstr ""
+
+#: admin/health-list-filters.php:251
+msgid "Show all"
+msgstr ""
+
+#: admin/import-export.php:26
+msgid "You do not have sufficient permissions to access this page."
+msgstr ""
+
+#: admin/import-export.php:34
+msgid "Invalid object kind."
+msgstr ""
+
+#: admin/import-export.php:131
+msgid "Export CSV"
+msgstr ""
+
+#: admin/quick-browse.php:26
+#: admin/quick-browse.php:27
+msgid "Quick Browse"
+msgstr ""
+
+#: admin/quick-browse.php:50
+msgid "Unknown museum object type."
+msgstr ""
+
+#. translators: %s: plural name of an object type, eg. Instruments.
+#: admin/quick-browse.php:64
+#, php-format
+msgid "Quick Browse: %s"
+msgstr ""
+
+#: admin/quick-browse.php:69
+msgid "Name"
+msgstr ""
+
+#: admin/quick-browse.php:119
+msgid "(none)"
+msgstr ""
+
+#. translators: %s: object title.
+#: admin/quick-browse.php:123
+#: react/blocks/object-meta/render.php:145
+msgid "View"
+msgstr ""
+
+#: classes/class-objectposttype.php:72
+msgid "A general description of the object..."
+msgstr ""
+
+#: includes/collection-post-type.php:23
+#: react/blocks/collection/index.js:1
+msgid "Collection"
+msgstr ""
+
+#: includes/collection-post-type.php:25
+msgid "Contains related museum objects."
+msgstr ""
+
+#: includes/collection-post-type.php:39
+msgid "A general description of the collection..."
+msgstr ""
+
+#: includes/collection-taxonomy.php:22
 msgctxt "taxonomy general name"
 msgid "Collections"
 msgstr ""
 
-#: src/includes/collection-taxonomy.php:23
+#: includes/collection-taxonomy.php:23
 msgctxt "taxonomy singular name"
 msgid "Collection"
 msgstr ""
 
-#: src/includes/collection-taxonomy.php:24
+#: includes/collection-taxonomy.php:24
 msgid "Search Collections"
 msgstr ""
 
-#: src/includes/collection-taxonomy.php:25
+#: includes/collection-taxonomy.php:25
 msgid "Popular Collections"
 msgstr ""
 
-#: src/includes/collection-taxonomy.php:26
+#: includes/collection-taxonomy.php:26
 msgid "All Collections"
 msgstr ""
 
-#: src/includes/collection-taxonomy.php:27
+#: includes/collection-taxonomy.php:27
 msgid "Parent Collection"
 msgstr ""
 
-#: src/includes/collection-taxonomy.php:28
+#: includes/collection-taxonomy.php:28
 msgid "Parent Collection:"
 msgstr ""
 
-#: src/includes/collection-taxonomy.php:29
+#: includes/collection-taxonomy.php:29
 msgid "Edit Collection"
 msgstr ""
 
-#: src/includes/collection-taxonomy.php:30
+#: includes/collection-taxonomy.php:30
 msgid "Update Collection"
 msgstr ""
 
-#: src/includes/collection-taxonomy.php:31
+#: includes/collection-taxonomy.php:31
 msgid "Add New Collection"
 msgstr ""
 
-#: src/includes/collection-taxonomy.php:32
+#: includes/collection-taxonomy.php:32
 msgid "New Collection Name"
 msgstr ""
 
-#: src/includes/collection-taxonomy.php:33
+#: includes/collection-taxonomy.php:33
 msgid "Separate collections with commas"
 msgstr ""
 
-#: src/includes/collection-taxonomy.php:34
+#: includes/collection-taxonomy.php:34
 msgid "Add or remove collections"
 msgstr ""
 
-#: src/includes/collection-taxonomy.php:35
+#: includes/collection-taxonomy.php:35
 msgid "Choose from the most used collections"
 msgstr ""
 
-#: src/includes/collection-taxonomy.php:36
-msgid "Collections"
+#: includes/collection-taxonomy.php:186
+msgid "Term does not exist."
 msgstr ""
 
-#: src/includes/exhibit.php:102
-msgid "Sub Exhibits"
+#. translators: %s: post status, eg. draft.
+#: includes/display-functions.php:201
+#, php-format
+msgid "Status: %s"
 msgstr ""
 
-#: src/includes/exhibit.php:140
-msgid "Objects"
+#: includes/display-functions.php:372
+#: includes/display-functions.php:378
+#: includes/display-functions.php:404
+msgid "Search"
 msgstr ""
 
-#: src/includes/migration.php:584
+#: includes/display-functions.php:387
+msgid "Only search titles"
+msgstr ""
+
+#: includes/display-functions.php:395
+msgid "Go to advanced search page"
+msgstr ""
+
+#: includes/display-functions.php:395
+#: react/blocks/advanced-search/index.js:1
+msgid "Advanced Search"
+msgstr ""
+
+#: includes/display-functions.php:403
+msgid "Search museum objects"
+msgstr ""
+
+#: includes/display-functions.php:409
+msgid "Clear search and reset results"
+msgstr ""
+
+#: includes/display-functions.php:410
+msgid "Reset"
+msgstr ""
+
+#: includes/display-functions.php:584
+msgid "Pagination Navigation"
+msgstr ""
+
+#: includes/display-functions.php:586
+msgid "Go to first page"
+msgstr ""
+
+#: includes/display-functions.php:587
+msgid "Go to previous page"
+msgstr ""
+
+#: includes/display-functions.php:590
+msgid "Go to page 1"
+msgstr ""
+
+#. translators: %d: page number
+#: includes/display-functions.php:599
+#: includes/display-functions.php:608
+#, php-format
+msgid "Go to page %d"
+msgstr ""
+
+#: includes/display-functions.php:613
+msgid "Go to next page"
+msgstr ""
+
+#: includes/display-functions.php:614
+msgid "Go to last page"
+msgstr ""
+
+#: includes/migration.php:592
 msgid "Collection Migration Log"
 msgstr ""
 
-#: src/includes/migration.php:587
+#: includes/migration.php:595
 msgid "No migration log found."
 msgstr ""
 
-#: src/includes/migration.php:601
+#: includes/migration.php:609
 msgid "Back to Dashboard"
 msgstr ""
 
-#: src/includes/oai-pmh.php:810
-msgid "No post found for identifier"
-msgstr ""
-
-#: src/includes/oai-pmh.php:813
+#: includes/oai-pmh.php:813
 msgid "Multiple posts found for identifier"
 msgstr ""
 
-#: src/includes/object-ajax.php:23
-msgid "Tried to create child post but parent post not found."
+#: react/blocks/basic-search/render.php:125
+#: react/blocks/collection-objects/render.php:103
+#: react/blocks/collection-objects/index.js:1
+msgid "No objects found."
 msgstr ""
 
-#: src/rest/class-admin-options-controller.php:166
+#: react/blocks/collection-main-navigation/render.php:59
+msgid "Collection navigation"
+msgstr ""
+
+#. translators: %s: collection title
+#: react/blocks/collection-main-navigation/render.php:79
+#, php-format
+msgid "Show information about %s collection"
+msgstr ""
+
+#. translators: %s: collection title
+#: react/blocks/collection-main-navigation/render.php:81
+#, php-format
+msgid "Hide information about %s collection"
+msgstr ""
+
+#. translators: %s: collection title
+#: react/blocks/collection-main-navigation/render.php:97
+#, php-format
+msgid "View %s collection"
+msgstr ""
+
+#. translators: %s: collection title
+#: react/blocks/collection-main-navigation/render.php:124
+#, php-format
+msgid "More about the %s Collection..."
+msgstr ""
+
+#: react/blocks/object-meta/render.php:58
+msgid "Yes"
+msgstr ""
+
+#: react/blocks/object-meta/render.php:60
+msgid "No"
+msgstr ""
+
+#: react/blocks/object-meta/render.php:92
+msgid "What's this?"
+msgstr ""
+
+#: react/blocks/object-meta/render.php:106
+msgid "Flags:"
+msgstr ""
+
+#. translators: %s: object title.
+#: react/blocks/object-meta/render.php:145
+#, php-format
+msgid "View %s"
+msgstr ""
+
+#: rest/class-admin-options-controller.php:167
 msgid "Whether remote REST requests should be allowed."
 msgstr ""
 
-#: src/rest/class-admin-options-controller.php:171
-msgid "Whether remote REST requests from unregistered domains should be allowed."
-msgstr ""
-
-#: src/rest/class-admin-options-controller.php:176
+#: rest/class-admin-options-controller.php:172
 msgid "Comma-separated list of whitelisted domains."
 msgstr ""
 
-#: src/rest/class-admin-options-controller.php:181
+#: rest/class-admin-options-controller.php:177
+msgid "Whether to publish the OAI-PMH feed."
+msgstr ""
+
+#: rest/class-admin-options-controller.php:182
 msgid "Whether to delete all museum data on plugin uninstall."
 msgstr ""
 
-#: src/rest/class-admin-options-controller.php:186
+#: rest/class-admin-options-controller.php:187
 msgid "Whether to show post status in admin bar."
 msgstr ""
 
-#: src/rest/class-admin-options-controller.php:191
+#: rest/class-admin-options-controller.php:192
 msgid "Whether to redirect collection taxonomy archive pages to collection posts."
 msgstr ""
 
-#: src/rest/class-collections-controller.php:131
-#: src/rest/class-objects-controller.php:240
-#: src/rest/rest-helper-functions.php:172
-msgid "Invalid post ID."
-msgstr ""
-
-#: src/rest/class-collections-controller.php:343
-#: src/rest/class-objects-controller.php:562
+#: rest/class-collections-controller.php:206
+#: rest/class-objects-controller.php:385
 msgid "The page number requested is larger than the number of pages available."
 msgstr ""
 
-#: src/rest/class-collections-controller.php:381
+#: rest/class-collections-controller.php:244
 msgid "Unique identifier for the collection."
 msgstr ""
 
-#: src/rest/class-collections-controller.php:387
+#: rest/class-collections-controller.php:250
 msgid "Order to display in menus."
 msgstr ""
 
-#: src/rest/class-collections-controller.php:393
+#: rest/class-collections-controller.php:256
 msgid "The ID for the author of the collection."
 msgstr ""
 
-#: src/rest/class-collections-controller.php:398
+#: rest/class-collections-controller.php:261
 msgid "The date the collection was published, in the site's timezone."
 msgstr ""
 
-#: src/rest/class-collections-controller.php:404
+#: rest/class-collections-controller.php:267
 msgid "The date the collection was published, as GMT."
 msgstr ""
 
-#: src/rest/class-collections-controller.php:410
+#: rest/class-collections-controller.php:273
 msgid "The rendered content for the collection."
 msgstr ""
 
-#: src/rest/class-collections-controller.php:415
+#: rest/class-collections-controller.php:278
 msgid "The title of the collectiton."
 msgstr ""
 
-#: src/rest/class-collections-controller.php:420
+#: rest/class-collections-controller.php:283
 msgid "The excerpt for the collection."
 msgstr ""
 
-#: src/rest/class-collections-controller.php:425
+#: rest/class-collections-controller.php:288
 msgid "A named status for the collectionn."
 msgstr ""
 
-#: src/rest/class-collections-controller.php:431
-#: src/rest/class-objects-controller.php:703
+#: rest/class-collections-controller.php:294
+#: rest/class-objects-controller.php:532
 msgid "An alphanumeric identifier for the object unique to its type."
 msgstr ""
 
-#: src/rest/class-collections-controller.php:437
-#: src/rest/class-objects-controller.php:711
+#: rest/class-collections-controller.php:300
+#: rest/class-objects-controller.php:541
 msgid "The date the object was last modified, in the site's timezone."
 msgstr ""
 
-#: src/rest/class-collections-controller.php:444
-#: src/rest/class-objects-controller.php:720
+#: rest/class-collections-controller.php:307
+#: rest/class-objects-controller.php:551
 msgid "The date the object was last modified, as GMT."
 msgstr ""
 
-#: src/rest/class-collections-controller.php:451
+#: rest/class-collections-controller.php:314
 msgid "Post ID of parent post, if one exists."
 msgstr ""
 
-#: src/rest/class-collections-controller.php:457
-#: src/rest/class-objects-controller.php:729
+#: rest/class-collections-controller.php:320
+#: rest/class-objects-controller.php:561
 msgid "Type of Post for the object."
 msgstr ""
 
-#: src/rest/class-collections-controller.php:463
-#: src/rest/class-objects-controller.php:735
+#: rest/class-collections-controller.php:326
+#: rest/class-objects-controller.php:567
 msgid "URL to the object."
 msgstr ""
 
-#: src/rest/class-collections-controller.php:470
-#: src/rest/class-objects-controller.php:742
+#: rest/class-collections-controller.php:333
+#: rest/class-objects-controller.php:574
 msgid "URL to the object edit page."
 msgstr ""
 
-#: src/rest/class-collections-controller.php:477
-#: src/rest/class-objects-controller.php:749
+#: rest/class-collections-controller.php:340
+#: rest/class-objects-controller.php:581
 msgid "Data for thumbnail image of object: [URL, W, H, Resized?]"
 msgstr ""
 
-#: src/rest/class-collections-controller.php:498
+#: rest/class-collections-controller.php:361
 msgid "Data for featured image of collection, or of an object in the collection."
 msgstr ""
 
-#: src/rest/class-collections-controller.php:519
+#: rest/class-collections-controller.php:382
 msgid "List of IDs of museum objects associated with this collection."
 msgstr ""
 
-#: src/rest/class-collections-controller.php:528
+#: rest/class-collections-controller.php:391
 msgid "Taxonomy terms associated with the collection."
 msgstr ""
 
-#: src/rest/class-kinds-controller.php:227
+#: rest/class-dashboard-health-controller.php:64
+msgid "Bypass the cached results and recompute."
+msgstr ""
+
+#. translators: %s: database table name
+#: rest/class-dashboard-health-controller.php:150
+#, php-format
+msgid "Database table %s is missing. Try deactivating and reactivating the plugin."
+msgstr ""
+
+#. translators: 1: stored database schema version 2: plugin's expected version
+#: rest/class-dashboard-health-controller.php:165
+#, php-format
+msgid "Database schema version (%1$s) does not match the plugin version (%2$s). Try deactivating and reactivating the plugin."
+msgstr ""
+
+#: rest/class-dashboard-health-controller.php:166
+msgid "unknown"
+msgstr ""
+
+#. translators: %s: object kind label
+#: rest/class-dashboard-health-controller.php:195
+#, php-format
+msgid "The kind %s has no fields defined."
+msgstr ""
+
+#. translators: %s: object kind label
+#: rest/class-dashboard-health-controller.php:210
+#, php-format
+msgid "The kind %s has no catalogue ID field set."
+msgstr ""
+
+#. translators: 1: object kind label 2: number of mapping problems
+#: rest/class-dashboard-health-controller.php:225
+#, php-format
+msgid "The kind %1$s has %2$d invalid OAI-PMH mapping(s)."
+msgstr ""
+
+#: rest/class-dashboard-health-controller.php:253
+msgid "Requests are allowed from every website. List the domains that need access to limit them."
+msgstr ""
+
+#. translators: 1: number of objects 2: object kind plural label
+#: rest/class-dashboard-health-controller.php:295
+#, php-format
+msgid "%1$d published %2$s are missing required field values."
+msgstr ""
+
+#. translators: 1: number of objects 2: object kind plural label
+#: rest/class-dashboard-health-controller.php:313
+#, php-format
+msgid "%1$d published %2$s are missing a featured image."
+msgstr ""
+
+#. translators: 1: number of objects 2: object kind plural label
+#: rest/class-dashboard-health-controller.php:331
+#, php-format
+msgid "%1$d published %2$s have an empty image gallery."
+msgstr ""
+
+#. translators: 1: number of objects 2: object kind plural label 3: catalogue field name
+#: rest/class-dashboard-health-controller.php:349
+#, php-format
+msgid "%1$d published %2$s have no %3$s."
+msgstr ""
+
+#. translators: 1: number of duplicated values 2: catalogue field name 3: object kind label
+#: rest/class-dashboard-health-controller.php:366
+#, php-format
+msgid "%1$d %2$s value(s) are shared by more than one %3$s."
+msgstr ""
+
+#: rest/class-kinds-controller.php:224
 msgid "Invalid object kind data."
 msgstr ""
 
-#: src/rest/class-kinds-controller.php:241
+#. translators: 1: kind label, 2: number of associated posts
+#: rest/class-kinds-controller.php:240
+#, php-format
+msgid "Cannot delete kind \"%1$s\": %2$d post still uses it. Delete those posts first."
+msgid_plural "Cannot delete kind \"%1$s\": %2$d posts still use it. Delete those posts first."
+msgstr[0] ""
+msgstr[1] ""
+
+#: rest/class-kinds-controller.php:260
 msgid "There was an error updating the object kind."
 msgstr ""
 
-#: src/rest/class-kinds-controller.php:273
+#: rest/class-kinds-controller.php:291
 msgid "Unique identifier for the kind."
 msgstr ""
 
-#: src/rest/class-kinds-controller.php:279
+#: rest/class-kinds-controller.php:297
 msgid "Unique identifier of field that is used as unique identifier by users for museum objects of this kind."
 msgstr ""
 
-#: src/rest/class-kinds-controller.php:287
+#: rest/class-kinds-controller.php:306
 msgid "Machine-readable name of kind. Derrived from label."
 msgstr ""
 
-#: src/rest/class-kinds-controller.php:295
+#: rest/class-kinds-controller.php:315
 msgid "WordPress custom post type name for this kind. Derrived from name."
 msgstr ""
 
-#: src/rest/class-kinds-controller.php:303
+#: rest/class-kinds-controller.php:324
 msgid "Human-readable name of kind."
 msgstr ""
 
-#: src/rest/class-kinds-controller.php:309
+#: rest/class-kinds-controller.php:330
 msgid "Human-readable plural name of kind. User generated."
 msgstr ""
 
-#: src/rest/class-kinds-controller.php:317
+#: rest/class-kinds-controller.php:339
 msgid "Short, human-readible description of the kind."
 msgstr ""
 
-#: src/rest/class-kinds-controller.php:325
+#: rest/class-kinds-controller.php:348
 msgid "Whether museum objects of this kind must be assigned a category before publication."
 msgstr ""
 
-#: src/rest/class-kinds-controller.php:333
+#: rest/class-kinds-controller.php:357
 msgid "Whether posts of this kind can be hierarchical"
 msgstr ""
 
-#: src/rest/class-kinds-controller.php:341
+#: rest/class-kinds-controller.php:366
 msgid "Kind_id of parent kind. Setting this makes this a child kind."
 msgstr ""
 
-#: src/rest/class-kinds-controller.php:349
+#: rest/class-kinds-controller.php:375
 msgid "Data for child kinds."
 msgstr ""
 
-#: src/rest/class-kinds-controller.php:358
+#: rest/class-kinds-controller.php:384
 msgid "Available fields for OAI-PMH mapping including WordPress post fields."
 msgstr ""
 
-#: src/rest/class-kinds-controller.php:383
+#: rest/class-kinds-controller.php:410
 msgid "OAI-PMH Dublin Core metadata field mappings for this kind."
 msgstr ""
 
-#: src/rest/class-kinds-controller.php:398
+#: rest/class-kinds-controller.php:419
+msgid "Whether to auto-generate the catalogue ID field when saving an object with that field empty."
+msgstr ""
+
+#: rest/class-kinds-controller.php:428
+msgid "Optional prefix prepended to auto-generated catalogue IDs."
+msgstr ""
+
+#: rest/class-kinds-controller.php:437
+msgid "Zero-pad auto-generated catalogue ID numbers to this many digits. 0 = no padding."
+msgstr ""
+
+#: rest/class-kinds-controller.php:453
 msgid "Whether objects of this kind must have a featured image to be published."
 msgstr ""
 
-#: src/rest/class-kinds-controller.php:406
+#: rest/class-kinds-controller.php:462
 msgid "Whether objects of this kind must have an image gallery to be published."
 msgstr ""
 
-#: src/rest/class-kinds-controller.php:414
+#: rest/class-kinds-controller.php:471
 msgid "Whether violated requirements will prevent publishing objects or just report warnings."
 msgstr ""
 
-#: src/rest/class-kinds-controller.php:422
+#: rest/class-kinds-controller.php:480
 msgid "Whether objects of this kind should be excluded from searches."
 msgstr ""
 
-#: src/rest/class-object-fields-controller.php:163
+#: rest/class-object-fields-controller.php:163
 msgid "Unique identifier for the field."
 msgstr ""
 
-#: src/rest/class-object-fields-controller.php:169
+#: rest/class-object-fields-controller.php:169
 msgid "WordPress identifier for the field."
 msgstr ""
 
-#: src/rest/class-object-fields-controller.php:174
+#: rest/class-object-fields-controller.php:174
 msgid "Identifier of museum object kind associated with the field."
 msgstr ""
 
-#: src/rest/class-object-fields-controller.php:179
+#: rest/class-object-fields-controller.php:179
 msgid "Label of this field for user display."
 msgstr ""
 
-#: src/rest/class-object-fields-controller.php:184
+#: rest/class-object-fields-controller.php:184
 msgid "Datatype of the field."
 msgstr ""
 
-#: src/rest/class-object-fields-controller.php:190
+#: rest/class-object-fields-controller.php:190
 msgid "Order in which to display this field in forms and the front end (ascending order)."
 msgstr ""
 
-#: src/rest/class-object-fields-controller.php:195
+#: rest/class-object-fields-controller.php:195
 msgid "Whether this field is publicly-viewable on the front end."
 msgstr ""
 
-#: src/rest/class-object-fields-controller.php:200
+#: rest/class-object-fields-controller.php:200
 msgid "Whether this field is required to be filled in when posts are published."
 msgstr ""
 
-#: src/rest/class-object-fields-controller.php:205
+#: rest/class-object-fields-controller.php:205
 msgid "Whether this field is displayed in the Quick Browse table."
 msgstr ""
 
-#: src/rest/class-object-fields-controller.php:210
+#: rest/class-object-fields-controller.php:210
 msgid "Help text for users filling in this field."
 msgstr ""
 
-#: src/rest/class-object-fields-controller.php:215
+#: rest/class-object-fields-controller.php:215
 msgid "Detailed instructions for editng the field."
 msgstr ""
 
-#: src/rest/class-object-fields-controller.php:220
+#: rest/class-object-fields-controller.php:220
 msgid "Description of the field for visitors, to be displayed on the front end."
 msgstr ""
 
-#: src/rest/class-object-fields-controller.php:225
+#: rest/class-object-fields-controller.php:225
 msgid "Regular expression that this field must conform to. Also used for sorting."
 msgstr ""
 
-#: src/rest/class-object-fields-controller.php:231
+#: rest/class-object-fields-controller.php:231
 msgid "Maximum length of field. Only applies to plain or rich type. 0 = no limit."
 msgstr ""
 
-#: src/rest/class-object-fields-controller.php:236
+#: rest/class-object-fields-controller.php:236
 msgid "Number and labels for dimensions. Only applies to measure type."
 msgstr ""
 
-#: src/rest/class-object-fields-controller.php:240
+#: rest/class-object-fields-controller.php:240
 msgid "Number of dimensions"
 msgstr ""
 
-#: src/rest/class-object-fields-controller.php:244
+#: rest/class-object-fields-controller.php:244
 msgid "Labels for each dimension."
 msgstr ""
 
-#: src/rest/class-object-fields-controller.php:254
+#: rest/class-object-fields-controller.php:254
 msgid "Measurement units (kg, cm, m, lbs, g, etc). Only applies to measure type."
 msgstr ""
 
-#: src/rest/class-object-fields-controller.php:259
+#: rest/class-object-fields-controller.php:259
 msgid "List of allowed factors for the field. Only applies to factor and multiple factor types."
 msgstr ""
 
-#: src/rest/class-object-image-controller.php:143
+#: rest/class-object-image-controller.php:146
 msgid "Updating image attachments, images not set."
 msgstr ""
 
-#: src/rest/class-object-image-controller.php:157
+#: rest/class-object-image-controller.php:160
 msgid "There was an error updating the object image attachments."
 msgstr ""
 
-#: src/rest/class-object-image-controller.php:216
+#: rest/class-object-image-controller.php:222
 msgid "Title of the image."
 msgstr ""
 
-#: src/rest/class-object-image-controller.php:222
+#: rest/class-object-image-controller.php:228
 msgid "Caption for the image."
 msgstr ""
 
-#: src/rest/class-object-image-controller.php:228
+#: rest/class-object-image-controller.php:234
 msgid "Description of the image."
 msgstr ""
 
-#: src/rest/class-object-image-controller.php:234
+#: rest/class-object-image-controller.php:240
 msgid "Alternative text for the image."
 msgstr ""
 
-#: src/rest/class-object-image-controller.php:240
+#: rest/class-object-image-controller.php:246
 msgid "Order in which image will be dispayed or listed."
 msgstr ""
 
-#: src/rest/class-object-image-controller.php:250
-#: src/rest/class-objects-controller.php:757
+#: rest/class-object-image-controller.php:256
+#: rest/class-objects-controller.php:590
 msgid "Image URL."
 msgstr ""
 
-#: src/rest/class-object-image-controller.php:255
-#: src/rest/class-objects-controller.php:762
+#: rest/class-object-image-controller.php:261
+#: rest/class-objects-controller.php:595
 msgid "Image width."
 msgstr ""
 
-#: src/rest/class-object-image-controller.php:259
-#: src/rest/class-objects-controller.php:766
+#: rest/class-object-image-controller.php:265
+#: rest/class-objects-controller.php:599
 msgid "Image height"
 msgstr ""
 
-#: src/rest/class-object-image-controller.php:263
-#: src/rest/class-objects-controller.php:770
+#: rest/class-object-image-controller.php:269
+#: rest/class-objects-controller.php:603
 msgid "Is this version resized from original?"
 msgstr ""
 
-#: src/rest/class-objects-controller.php:655
+#: rest/class-objects-controller.php:473
 msgid "Unique identifier for the object."
 msgstr ""
 
-#: src/rest/class-objects-controller.php:661
+#: rest/class-objects-controller.php:479
 msgid "Title of the object."
 msgstr ""
 
-#: src/rest/class-objects-controller.php:666
+#: rest/class-objects-controller.php:484
 msgid "The ID for the author of the object."
 msgstr ""
 
-#: src/rest/class-objects-controller.php:671
+#: rest/class-objects-controller.php:489
 msgid "The date the object was published, in the site's timezone."
 msgstr ""
 
-#: src/rest/class-objects-controller.php:679
+#: rest/class-objects-controller.php:498
 msgid "The date the object was published, as GMT."
 msgstr ""
 
-#: src/rest/class-objects-controller.php:687
+#: rest/class-objects-controller.php:507
 msgid "The rendered content for the object."
 msgstr ""
 
-#: src/rest/class-objects-controller.php:692
+#: rest/class-objects-controller.php:512
 msgid "The excerpt for the object."
 msgstr ""
 
-#: src/rest/class-objects-controller.php:697
+#: rest/class-objects-controller.php:517
 msgid "A named status for the object."
 msgstr ""
 
-#: src/rest/class-objects-controller.php:778
+#: rest/class-objects-controller.php:523
+msgid "The display label for the object's status, as registered with the status itself."
+msgstr ""
+
+#: rest/class-objects-controller.php:612
 msgid "Slug for museum object field that is used as unique identifier for the object."
 msgstr ""
 
-#: src/rest/class-objects-controller.php:785
-msgid "Collection terms associated with this object."
+#: rest/class-objects-controller.php:620
+msgid "Collections associated with this object, keyed by collection post ID."
 msgstr ""
 
-#: src/rest/class-remote-client-controller.php:234
+#: rest/class-remote-client-controller.php:138
+#: rest/class-remote-client-controller.php:154
+msgid "Remote site has been blocked from connecting."
+msgstr ""
+
+#: rest/class-remote-client-controller.php:164
+msgid "Missing or invalid uuid in registration data."
+msgstr ""
+
+#: rest/class-remote-client-controller.php:179
+msgid "Error registering remote site."
+msgstr ""
+
+#: rest/class-remote-client-controller.php:242
 msgid "Unique database identifier for client."
 msgstr ""
 
-#: src/rest/class-remote-client-controller.php:240
+#: rest/class-remote-client-controller.php:248
 msgid "Unique external identifier for client."
 msgstr ""
 
-#: src/rest/class-remote-client-controller.php:246
+#: rest/class-remote-client-controller.php:254
 msgid "Title of the remote client WordPress site."
 msgstr ""
 
-#: src/rest/class-remote-client-controller.php:251
+#: rest/class-remote-client-controller.php:259
 msgid "URL of the remote client WordPress site."
 msgstr ""
 
-#: src/rest/class-remote-client-controller.php:257
+#: rest/class-remote-client-controller.php:265
 msgid "Whether requests from the remote client should be blocked."
 msgstr ""
 
-#: src/rest/class-remote-client-controller.php:262
+#: rest/class-remote-client-controller.php:270
 msgid "When the remote client was first registered."
 msgstr ""
 
-#: src/rest/class-site-data-controller.php:131
+#: rest/class-site-data-controller.php:131
 msgid "Site title."
 msgstr ""
 
-#: src/rest/class-site-data-controller.php:137
+#: rest/class-site-data-controller.php:137
 msgid "Site description."
 msgstr ""
 
-#: src/rest/class-site-data-controller.php:143
+#: rest/class-site-data-controller.php:143
 msgid "Base url of the site."
 msgstr ""
 
-#: src/rest/class-site-data-controller.php:150
+#: rest/class-site-data-controller.php:150
 msgid "List of museum collections on the site."
 msgstr ""
 
-#: src/rest/class-site-data-controller.php:159
+#: rest/class-site-data-controller.php:159
 msgid "Number of (published) musuem objects on the site."
 msgstr ""
 
-#: src/widgets/class-associated-collection-widget.php:31
+#: rest/rest-helper-functions.php:126
+msgid "Invalid post ID."
+msgstr ""
+
+#: widgets/class-associated-collection-widget.php:30
+msgid "Associated Collection Widget"
+msgstr ""
+
+#: widgets/class-associated-collection-widget.php:31
 msgid "Widget for displaying collections associated with an object in the sidebar."
 msgstr ""
 
-#: src/widgets/class-collection-tree-widget.php:25
+#: widgets/class-associated-collection-widget.php:143
+#: widgets/class-collection-tree-widget.php:207
+msgid "Title:"
+msgstr ""
+
+#: widgets/class-associated-collection-widget.php:162
+msgid "Show featured image for each associated collection."
+msgstr ""
+
+#: widgets/class-associated-collection-widget.php:174
+msgid "Show description for each associated collection."
+msgstr ""
+
+#: widgets/class-collection-tree-widget.php:24
+msgid "Collection Tree Widget"
+msgstr ""
+
+#: widgets/class-collection-tree-widget.php:25
 msgid "Widget for displaying hierarchical list of collections with current collection indicated"
 msgstr ""
 
-#: src/admin-react/src/objects/factor-edit.js:182
+#: react/admin-react.js:1
+msgid "Publish an OAI-PMH feed of published objects, for libraries and aggregators to harvest. The feed includes the site's administration email address, as the protocol requires."
+msgstr ""
+
+#: react/admin-react.js:1
+msgid "Delete all museum data on uninstall"
+msgstr ""
+
+#: react/admin-react.js:1
+msgid "Show post status in admin bar"
+msgstr ""
+
+#: react/admin-react.js:1
+msgid "Redirect collection taxonomy archive pages to collection posts"
+msgstr ""
+
+#: react/admin-react.js:1
+msgid "Settings saved."
+msgstr ""
+
+#: react/admin-react.js:1
+msgid "Save Settings"
+msgstr ""
+
+#: react/admin-react.js:1
 msgid "Remove factor"
 msgstr ""
 
-#: src/admin-react/src/objects/factor-edit.js:197
+#: react/admin-react.js:1
 msgid "Edit Factors"
 msgstr ""
 
-#: src/admin-react/src/objects/factor-edit.js:202
+#: react/admin-react.js:1
 msgid "Close modal"
 msgstr ""
 
-#: src/admin-react/src/objects/factor-edit.js:219
+#: react/admin-react.js:1
 msgid "Type to add a factor..."
 msgstr ""
 
-#: src/admin-react/src/objects/factor-edit.js:236
+#: react/admin-react.js:1
 msgid "Add"
 msgstr ""
 
-#: src/admin-react/src/objects/factor-edit.js:247
+#: react/admin-react.js:1
 msgid "Current Factors"
 msgstr ""
 
-#: src/admin-react/src/objects/factor-edit.js:251
+#: react/admin-react.js:1
 msgid "factor"
 msgstr ""
 
-#: src/admin-react/src/objects/factor-edit.js:252
+#: react/admin-react.js:1
 msgid "factors"
 msgstr ""
 
-#: src/admin-react/src/objects/factor-edit.js:258
+#: react/admin-react.js:1
 msgid "List of factors"
 msgstr ""
 
-#: src/admin-react/src/objects/factor-edit.js:266
+#: react/admin-react.js:1
 msgid "No factors added yet. Type above to add your first factor."
 msgstr ""
 
-#: src/admin-react/src/objects/factor-edit.js:289
+#: react/admin-react.js:1
 msgid "Clear All"
 msgstr ""
 
-#: src/admin-react/src/objects/factor-edit.js:299
+#: react/admin-react.js:1
 msgid "Done"
 msgstr ""
 
-#: src/blocks/advanced-search/block.json
+#: react/blocks/basic-search/index.js:1
+msgid "Basic Search"
+msgstr ""
+
+#: react/blocks/child-objects/index.js:1
+msgid "Child Objects"
+msgstr ""
+
+#: react/blocks/collection-main-navigation/index.js:1
+msgid "Collection Main Navigation"
+msgstr ""
+
+#: react/blocks/collection-main-navigation/index.js:1
+msgid "All"
+msgstr ""
+
+#: react/blocks/collection-main-navigation/index.js:1
+msgid "Untagged"
+msgstr ""
+
+#: react/blocks/collection-main-navigation/index.js:1
+msgid "Tags"
+msgstr ""
+
+#: react/blocks/collection-main-navigation/index.js:1
+msgid "Appearance"
+msgstr ""
+
+#: react/blocks/collection-main-navigation/index.js:1
+msgid "Default font size"
+msgstr ""
+
+#: react/blocks/collection-main-navigation/index.js:1
+msgid "Font Size (em)"
+msgstr ""
+
+#: react/blocks/collection-main-navigation/index.js:1
+msgid "Font Color"
+msgstr ""
+
+#: react/blocks/collection-main-navigation/index.js:1
+msgid "Default font color"
+msgstr ""
+
+#: react/blocks/collection-main-navigation/index.js:1
+msgid "Background Color"
+msgstr ""
+
+#: react/blocks/collection-main-navigation/index.js:1
+msgid "Default background color"
+msgstr ""
+
+#: react/blocks/collection-main-navigation/index.js:1
+msgid "Border Color"
+msgstr ""
+
+#: react/blocks/collection-main-navigation/index.js:1
+msgid "Default border color"
+msgstr ""
+
+#: react/blocks/collection-main-navigation/index.js:1
+msgid "Default border width"
+msgstr ""
+
+#: react/blocks/collection-main-navigation/index.js:1
+msgid "Border Width (px)"
+msgstr ""
+
+#: react/blocks/collection-main-navigation/index.js:1
+msgid "Default vertical spacing"
+msgstr ""
+
+#: react/blocks/collection-main-navigation/index.js:1
+msgid "Vertical Spacing (em)"
+msgstr ""
+
+#: react/blocks/collection-objects/index.js:1
+msgid "Collection Objects"
+msgstr ""
+
+#: react/blocks/collection-objects/index.js:1
+msgid "Display"
+msgstr ""
+
+#: react/blocks/collection-objects/index.js:1
+msgid "Results per Page"
+msgstr ""
+
+#: react/blocks/collection-objects/index.js:1
+msgid "Unlimited"
+msgstr ""
+
+#: react/blocks/collection-objects/index.js:1
+msgid "Associated Objects"
+msgstr ""
+
+#: react/blocks/collection/index.js:1
+#: react/blocks/object-gallery/index.js:1
+#: react/blocks/object-grid/index.js:1
+#: react/blocks/object-image/index.js:1
+#: react/blocks/object-infobox/index.js:1
+msgid "Font Size"
+msgstr ""
+
+#: react/blocks/collection/index.js:1
+#: react/blocks/object-gallery/index.js:1
+#: react/blocks/object-grid/index.js:1
+#: react/blocks/object-image/index.js:1
+#: react/blocks/object-infobox/index.js:1
+msgid "Title Style"
+msgstr ""
+
+#: react/blocks/collection/index.js:1
+#: react/blocks/object-gallery/index.js:1
+#: react/blocks/object-grid/index.js:1
+#: react/blocks/object-image/index.js:1
+#: react/blocks/object-infobox/index.js:1
+msgid "Text (em)"
+msgstr ""
+
+#: react/blocks/collection/index.js:1
+#: react/blocks/object-image/index.js:1
+#: react/blocks/object-infobox/index.js:1
+msgid "Thumbnail"
+msgstr ""
+
+#: react/blocks/collection/index.js:1
+#: react/blocks/object-image/index.js:1
+#: react/blocks/object-infobox/index.js:1
+msgid "Medium"
+msgstr ""
+
+#: react/blocks/collection/index.js:1
+#: react/blocks/object-image/index.js:1
+#: react/blocks/object-infobox/index.js:1
+msgid "Large"
+msgstr ""
+
+#: react/blocks/collection/index.js:1
+#: react/blocks/object-image/index.js:1
+#: react/blocks/object-infobox/index.js:1
+msgid "Image Settings"
+msgstr ""
+
+#: react/blocks/collection/index.js:1
+#: react/blocks/object-image/index.js:1
+#: react/blocks/object-infobox/index.js:1
+msgid "Image Size"
+msgstr ""
+
+#: react/blocks/collection/index.js:1
+#: react/blocks/object-image/index.js:1
+#: react/blocks/object-infobox/index.js:1
+msgid "Image Dimensions"
+msgstr ""
+
+#: react/blocks/collection/index.js:1
+#: react/blocks/object-image/index.js:1
+#: react/blocks/object-infobox/index.js:1
+msgid "Width"
+msgstr ""
+
+#: react/blocks/collection/index.js:1
+#: react/blocks/object-image/index.js:1
+#: react/blocks/object-infobox/index.js:1
+msgid "Height"
+msgstr ""
+
+#: react/blocks/collection/index.js:1
+#: react/blocks/object-image/index.js:1
+#: react/blocks/object-infobox/index.js:1
+msgid "Image Alignment"
+msgstr ""
+
+#: react/blocks/embedded-search/index.js:1
+msgid "Embedded Search"
+msgstr ""
+
+#: react/blocks/embedded-search/index.js:1
+msgid "Max Width (%)"
+msgstr ""
+
+#: react/blocks/embedded-search/index.js:1
+msgid "Show title toggle"
+msgstr ""
+
+#: react/blocks/feature-collection-widget/index.js:1
+msgid "Featured Collection"
+msgstr ""
+
+#: react/blocks/feature-collection-widget/index.js:1
+msgid "Show collection featured image."
+msgstr ""
+
+#: react/blocks/feature-collection-widget/index.js:1
+msgid "Show collection description"
+msgstr ""
+
+#: react/blocks/feature-collection-widget/index.js:1
+msgid "Shows the collections of the museum object being viewed."
+msgstr ""
+
+#: react/blocks/object-gallery/index.js:1
+msgid "Object Gallery"
+msgstr ""
+
+#: react/blocks/object-gallery/index.js:1
+#: react/blocks/object-grid/index.js:1
+#: react/blocks/object-image/index.js:1
+msgid "Enter caption..."
+msgstr ""
+
+#: react/blocks/object-grid/index.js:1
+msgid "Enter title..."
+msgstr ""
+
+#: react/blocks/object-image-attachments/index.js:1
+msgid "Object Image Attachments"
+msgstr ""
+
+#: react/blocks/object-image/index.js:1
+msgid "Object Image"
+msgstr ""
+
+#: react/blocks/object-infobox/index.js:1
+msgid "Object Infobox"
+msgstr ""
+
+#: react/blocks/object-meta/index.js:1
+msgid "(untitled link)"
+msgstr ""
+
+#: react/blocks/object-meta/index.js:1
+msgid "Edit"
+msgstr ""
+
+#: react/blocks/object-meta/index.js:1
+msgid "Remove"
+msgstr ""
+
+#: react/blocks/object-meta/index.js:1
+msgid "Custom label (optional)"
+msgstr ""
+
+#: react/blocks/object-meta/index.js:1
+msgid "Overrides the post title or URL when shown to readers."
+msgstr ""
+
+#: react/blocks/object-meta/index.js:1
+msgid "+ Add Link"
+msgstr ""
+
+#: react/blocks/object-meta/index.js:1
+msgid "Object Fields"
+msgstr ""
+
+#: react/museum-oai-pmh-toggle.js:1
+msgid "Museum Settings"
+msgstr ""
+
+#: react/museum-oai-pmh-toggle.js:1
+msgid "Include in OAI-PMH"
+msgstr ""
+
+#: react/museum-oai-pmh-toggle.js:1
+msgid "When enabled, this object will be included in OAI-PMH data feeds."
+msgstr ""
+
+#: react/blocks/advanced-search/block.json
 msgctxt "block title"
 msgid "Advanced Search"
 msgstr ""
 
-#: src/blocks/advanced-search/block.json
-#: src/blocks/basic-search/block.json
+#: react/blocks/advanced-search/block.json
+#: react/blocks/basic-search/block.json
 msgctxt "block description"
 msgid "A block that allows users to search for objects in the collection."
 msgstr ""
 
-#: src/blocks/basic-search/block.json
+#: react/blocks/basic-search/block.json
 msgctxt "block title"
 msgid "Basic Search"
 msgstr ""
 
-#: src/blocks/child-objects/block.json
+#: react/blocks/child-objects/block.json
 msgctxt "block title"
 msgid "Child Objects"
 msgstr ""
 
-#: src/blocks/child-objects/block.json
+#: react/blocks/child-objects/block.json
 msgctxt "block description"
 msgid "For displaying child objects of Museum Objects. Only works with Museum object post types"
 msgstr ""
 
-#: src/blocks/collection-main-navigation/block.json
+#: react/blocks/collection-main-navigation/block.json
 msgctxt "block title"
 msgid "Collection Main Navigation"
 msgstr ""
 
-#: src/blocks/collection-main-navigation/block.json
+#: react/blocks/collection-main-navigation/block.json
 msgctxt "block description"
 msgid "A block showing a list of collections in the main post area."
 msgstr ""
 
-#: src/blocks/collection-objects/block.json
+#: react/blocks/collection-objects/block.json
 msgctxt "block title"
 msgid "Collection Objects"
 msgstr ""
 
-#: src/blocks/collection/block.json
+#: react/blocks/collection/block.json
 msgctxt "block title"
 msgid "Collection"
 msgstr ""
 
-#: src/blocks/embedded-search/block.json
+#: react/blocks/embedded-search/block.json
 msgctxt "block title"
 msgid "Embedded Search"
 msgstr ""
 
-#: src/blocks/embedded-search/block.json
+#: react/blocks/embedded-search/block.json
 msgctxt "block description"
 msgid "Embedded search block, which redirects to a supplied search page."
 msgstr ""
 
-#: src/blocks/feature-collection-widget/block.json
+#: react/blocks/feature-collection-widget/block.json
 msgctxt "block title"
 msgid "Featured Collection"
 msgstr ""
 
-#: src/blocks/feature-collection-widget/block.json
+#: react/blocks/feature-collection-widget/block.json
 msgctxt "block description"
-msgid "Display a featured collection."
+msgid "Lists the collections the current museum object belongs to, with image and description. Renders only on museum object pages."
 msgstr ""
 
-#: src/blocks/object-gallery/block.json
+#: react/blocks/object-gallery/block.json
 msgctxt "block title"
 msgid "Object Gallery"
 msgstr ""
 
-#: src/blocks/object-gallery/block.json
+#: react/blocks/object-gallery/block.json
 msgctxt "block description"
 msgid "A grid of square images with a variable number of rows and columns showing images for a particular museum object."
 msgstr ""
 
-#: src/blocks/object-grid/block.json
+#: react/blocks/object-grid/block.json
 msgctxt "block title"
 msgid "Object Grid"
 msgstr ""
 
-#: src/blocks/object-grid/block.json
+#: react/blocks/object-grid/block.json
 msgctxt "block description"
 msgid "A grid of square images with a variable number of rows and columns."
 msgstr ""
 
-#: src/blocks/object-image-attachments/block.json
+#: react/blocks/object-image-attachments/block.json
 msgctxt "block title"
 msgid "Object Image Attachments"
 msgstr ""
 
-#: src/blocks/object-image-attachments/block.json
+#: react/blocks/object-image-attachments/block.json
 msgctxt "block description"
 msgid "A block for Museum Object image attachments."
 msgstr ""
 
-#: src/blocks/object-image/block.json
+#: react/blocks/object-image/block.json
 msgctxt "block title"
 msgid "Object Image"
 msgstr ""
 
-#: src/blocks/object-image/block.json
+#: react/blocks/object-image/block.json
 msgctxt "block description"
 msgid "A block to display a single museum object image, with title and caption."
 msgstr ""
 
-#: src/blocks/object-infobox/block.json
+#: react/blocks/object-infobox/block.json
 msgctxt "block title"
 msgid "Object Infobox"
 msgstr ""
 
-#: src/blocks/object-infobox/block.json
+#: react/blocks/object-infobox/block.json
 msgctxt "block description"
 msgid "A block to display an infobox for a museum object."
 msgstr ""
 
-#: src/blocks/object-meta/block.json
+#: react/blocks/object-meta/block.json
 msgctxt "block title"
 msgid "Object Fields"
 msgstr ""
 
-#: src/blocks/object-meta/block.json
+#: react/blocks/object-meta/block.json
 msgctxt "block description"
 msgid "A block for Museum Object fields."
 msgstr ""

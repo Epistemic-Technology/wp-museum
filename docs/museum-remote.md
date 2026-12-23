@@ -1,22 +1,17 @@
-# Museum Remote
+# Remote Access
 
-**Museum Remote** is a companion plugin that lets other WordPress sites embed collections from a central Museum for WordPress site over the [REST API](rest-api.md).
+Browsers normally stop a page on one website from reading another website's data. If you want a different site to show your collections by calling the [REST API](rest-api.md) from its pages, allow it under **Museum Administration → Remote Access**.
 
-This is useful when:
+- **Allow requests from other websites** is off by default.
+- **Only from these domains** limits access to the domains you list, separated by commas. A domain also covers its subdomains: `museum.org` includes `www.museum.org`.
 
-- A central institutional site hosts the canonical museum catalog.
-- Departmental or partner sites want to display subsets of that catalog without duplicating data.
+!!! note
+    This isn't a privacy setting. Published objects and collections are public, and other programs can read them through the REST API whatever you choose here. Unpublished objects and non-public fields are never available to other sites.
 
-## Installation
+## Registered clients
 
-Download the latest Museum Remote release from the [releases page](https://github.com/mikethicke/wp-museum/releases) and install it on the consuming WordPress site like any other plugin.
+A site can register itself with yours, and then appears in the **Registered Clients** table. Tick **Block** to refuse its registration.
 
-## Configuration
+## The Museum Remote plugin
 
-1. On the **central** Museum for WordPress site, register the remote site as a client to issue it credentials.
-2. On the **consuming** site, install Museum Remote and enter the central site's URL and the credentials you generated.
-3. Use Museum Remote's blocks to embed collections from the central site.
-
-## Data flow
-
-Museum Remote pulls data on demand from the central site over HTTPS. Object data, images, and field definitions are all fetched from the central site so that updates there propagate to consumers.
+Museum Remote is an experimental companion plugin with blocks that show collections from another museum site. Its source is in the [project repository](https://github.com/Epistemic-Technology/wp-museum/tree/main/museum-remote). It has no current release and isn't part of this plugin.
