@@ -127,4 +127,31 @@ class UnpublishedAccessTest extends BaseRESTTest {
 		$this->assertFalse( WPMuseum\origin_authorized( 'https://museum.org.evil.com' ) );
 		$this->assertFalse( WPMuseum\origin_authorized( 'https://notmuseum.org' ) );
 	}
+
+	/**
+	 * Users with an application password are only identified after `init`.
+	 */
+	public function test_fields_are_registered_for_a_user_identified_late() {
+		$kind = WPMuseum\get_kind_from_typename( 'wpm_instrument' );
+		$slug = array_key_first( WPMuseum\get_mobject_fields( $kind->kind_id ) );
+		unregister_post_meta( 'wpm_instrument', $slug );
+
+		wp_set_current_user( 0 );
+		rest_do_request( new \WP_REST_Request( 'GET', '/' ) );
+		$this->assertArrayNotHasKey( $slug, get_registered_meta_keys( 'post', 'wpm_instrument' ) );
+
+		wp_set_current_user( $this->factory->user->create( [ 'role' => 'administrator' ] ) );
+		rest_do_request( new \WP_REST_Request( 'GET', '/' ) );
+		$this->assertArrayHasKey( $slug, get_registered_meta_keys( 'post', 'wpm_instrument' ) );
+	}
+
+	public function test_objects_with_the_same_date_are_not_repeated_across_pages() {
+		$ids = $this->factory->post->create_many( 9, [ 'post_type' => 'wpm_instrument', 'post_date' => '2020-01-01 00:00:00' ] );
+		$got = [];
+		foreach ( [ 1, 2, 3 ] as $page ) {
+			$query = new \WP_Query( [ 'post_type' => 'wpm_instrument', 'posts_per_page' => 3, 'paged' => $page, 'post__in' => $ids, 'fields' => 'ids' ] );
+			$got   = array_merge( $got, $query->posts );
+		}
+		$this->assertSame( array_reverse( $ids ), $got );
+	}
 }

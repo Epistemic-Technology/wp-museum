@@ -75,9 +75,8 @@ test.describe("Default kind on activation (#4)", () => {
     expect(byName["Catalogue Number"].type).toBe("plain");
     expect(byName["Catalogue Number"].required).toBe(true);
 
-    expect(byName["Description"]?.type).toBe("rich");
     expect(byName["Location"]?.type).toBe("plain");
-    expect(byName["Date"]?.type).toBe("date");
+    expect(byName["Date Manufactured"]?.type).toBe("date");
     expect(byName["Date Examined"]?.type).toBe("date");
     expect(byName["Related"]?.type).toBe("links");
 

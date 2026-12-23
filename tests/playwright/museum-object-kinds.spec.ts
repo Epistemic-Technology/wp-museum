@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { loginAsAdmin, deleteAllObjectKinds } from "./utils";
+import { addNewField, loginAsAdmin, deleteAllObjectKinds } from "./utils";
 import fs from "fs";
 import path from "path";
 
@@ -29,7 +29,6 @@ interface KindExportSchema {
   label: string;
   label_plural: string;
   description: string;
-  categorized?: boolean;
   hierarchical?: boolean;
   fields: Record<string, KindExportField>;
 }
@@ -95,11 +94,7 @@ test.describe("Museum Object Kinds", () => {
     await page.locator(".kind-description-textarea").fill("A test scientific instrument for automated testing");
 
     // Add a basic field
-    await page.click('button:has-text("Add New Field")');
-
-    // Wait for network operations to complete after field creation
-    await page.waitForLoadState("domcontentloaded");
-    await page.waitForTimeout(500);
+    await addNewField(page);
 
     // Wait for the field accordion to be added and stabilized
     await page.waitForSelector("[id^='field-accordion-']", { timeout: 10000 });
@@ -218,10 +213,6 @@ test.describe("Museum Object Kinds", () => {
       .locator(".kind-description-textarea")
       .fill(expectedSchema.description);
 
-    if (expectedSchema.categorized) {
-      await page.locator(".kind-categorized-checkbox").check();
-    }
-
     // Add fields to match the instrument schema
     const fieldsArray = Object.values(expectedSchema.fields).sort(
       (a, b) => a.display_order - b.display_order,
@@ -229,11 +220,7 @@ test.describe("Museum Object Kinds", () => {
 
     for (const fieldData of fieldsArray) {
       // Click "Add New Field" button
-      await page.click('button:has-text("Add New Field")');
-
-      // Wait for network operations to complete after field creation
-      await page.waitForLoadState("domcontentloaded");
-      await page.waitForTimeout(500);
+      await addNewField(page);
 
       // Wait for the new field accordion to appear
       await page.waitForSelector("[id^='field-accordion-']", {

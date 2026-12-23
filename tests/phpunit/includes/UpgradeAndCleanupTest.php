@@ -49,25 +49,47 @@ class UpgradeAndCleanupTest extends WP_UnitTestCase {
 		$this->assertTrue( has_term( 'featured', 'wpm_collection_tag', $collection ) );
 	}
 
-	public function test_renaming_a_kind_or_field_keeps_its_identifiers() {
-		$kind        = WPMuseum\get_kind_from_typename( 'wpm_instrument' );
-		$kind->label = 'Scientific Apparatus';
+	private function rename_kind( string $label ): string {
+		$kind        = WPMuseum\get_kind_from_typename( 'wpm_instrument' ) ?? $this->kind;
+		$this->kind  = $kind;
+		$kind->label = $label;
 		$kind->save_to_db();
 		wp_cache_flush();
-		$this->assertSame( 'wpm_instrument', WPMuseum\get_kind( $kind->kind_id )->type_name );
-		$this->assertSame( 'Scientific Apparatus', WPMuseum\get_kind( $kind->kind_id )->label );
+		return WPMuseum\get_kind( $kind->kind_id )->type_name;
+	}
 
-		$field = array_values( WPMuseum\get_mobject_fields( $kind->kind_id ) )[0];
-		$slug  = $field->slug;
-		$again = WPMuseum\MObjectField::from_rest(
+	private function rename_field( $field, string $name ): string {
+		return WPMuseum\MObjectField::from_rest(
 			[
 				'field_id' => $field->field_id,
-				'kind_id'  => $kind->kind_id,
-				'name'     => 'Completely Different',
+				'kind_id'  => $field->kind_id,
+				'name'     => $name,
 				'type'     => $field->type,
 			]
-		);
-		$this->assertSame( $slug, $again->slug );
+		)->slug;
+	}
+
+	private $kind;
+
+	public function test_identifiers_are_fixed_once_there_is_data() {
+		$kind  = WPMuseum\get_kind_from_typename( 'wpm_instrument' );
+		$field = array_values( WPMuseum\get_mobject_fields( $kind->kind_id ) )[0];
+		$id    = $this->factory->post->create( [ 'post_type' => 'wpm_instrument', 'post_status' => 'draft' ] );
+		update_post_meta( $id, $field->slug, 'value' );
+
+		$this->assertSame( $field->slug, $this->rename_field( $field, 'Completely Different' ) );
+		$this->assertSame( 'wpm_instrument', $this->rename_kind( 'Scientific Apparatus' ) );
+		$this->assertSame( 'Scientific Apparatus', WPMuseum\get_kind( $kind->kind_id )->label );
+	}
+
+	public function test_identifiers_follow_the_name_until_there_is_data() {
+		global $wpdb;
+		$wpdb->query( "DELETE FROM {$wpdb->posts} WHERE post_type = 'wpm_instrument'" );
+		$kind  = WPMuseum\get_kind_from_typename( 'wpm_instrument' );
+		$field = array_values( WPMuseum\get_mobject_fields( $kind->kind_id ) )[0];
+
+		$this->assertSame( 'completely-different', $this->rename_field( $field, 'Completely Different' ) );
+		$this->assertSame( 'wpm_apparatus', $this->rename_kind( 'Apparatus' ) );
 	}
 
 	public function test_non_latin_labels_get_usable_names() {

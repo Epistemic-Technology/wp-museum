@@ -3,6 +3,7 @@ import {
   setupMuseumTest,
   deleteAllObjectKinds,
   dismissEditorModals,
+  editorCanvas,
 } from "./utils";
 
 /**
@@ -73,13 +74,12 @@ test.describe("HTML Entity Decoding", () => {
     for (const [key, entity] of Object.entries(testEntities)) {
       console.log(`Creating object for ${key}: "${entity.decoded}"`);
       await page.goto("/wp-admin/post-new.php?post_type=wpm_test-object");
-      await page.waitForSelector('h1[aria-label="Add title"]', {
-        timeout: 10000,
-      });
+      await dismissEditorModals(page);
+      const canvas = await editorCanvas(page);
 
       // Fill in the title with the decoded version (WordPress will encode it)
       console.log(`Filling title with: "${entity.decoded}"`);
-      await page.fill('h1[aria-label="Add title"]', entity.decoded);
+      await canvas.locator(".editor-post-title__input").fill(entity.decoded);
 
       // Publish the post
       console.log("Publishing post...");
