@@ -126,12 +126,10 @@ class CollectionsControllerTest extends BaseRESTTest {
 	 */
 	public function test_collection_objects_route() {
 		$collection_id = $this->test_data['collection']->ID;
-		$term_id       = get_post_meta( $collection_id, 'wpm_collection_term_id', true );
 
-		// Use term_id for the collection objects route.
 		$request  = new \WP_REST_Request(
 			'GET',
-			TEST_REST_NAMESPACE . '/collections/' . $term_id . '/objects'
+			TEST_REST_NAMESPACE . '/collections/' . $collection_id . '/objects'
 		);
 		$response = rest_do_request( $request );
 

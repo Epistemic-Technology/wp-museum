@@ -28,7 +28,7 @@ function get_collections( $post_status = 'any' ) {
 }
 
 /**
- * Build a tax_query clause selecting collections by collection_tag slug.
+ * Build a tax_query clause selecting collections by wpm_collection_tag slug.
  *
  * Two slugs are special: `_all` matches everything (no clause at all), and
  * `_untagged` matches collections that have no tag. The REST collections
@@ -49,7 +49,7 @@ function collection_tag_tax_query( array $tags ): ?array {
 	if ( ! $wants_untagged ) {
 		return [
 			[
-				'taxonomy' => 'collection_tag',
+				'taxonomy' => 'wpm_collection_tag',
 				'field'    => 'slug',
 				'terms'    => $tag_slugs,
 			],
@@ -58,14 +58,14 @@ function collection_tag_tax_query( array $tags ): ?array {
 
 	$all_terms = get_terms(
 		[
-			'taxonomy'   => 'collection_tag',
+			'taxonomy'   => 'wpm_collection_tag',
 			'hide_empty' => false,
 		]
 	);
 	$all_slugs = is_wp_error( $all_terms ) ? [] : wp_list_pluck( $all_terms, 'slug' );
 
 	$untagged_clause = [
-		'taxonomy' => 'collection_tag',
+		'taxonomy' => 'wpm_collection_tag',
 		'field'    => 'slug',
 		'terms'    => $all_slugs,
 		'operator' => 'NOT IN',
@@ -83,7 +83,7 @@ function collection_tag_tax_query( array $tags ): ?array {
 	return [
 		'relation' => 'OR',
 		[
-			'taxonomy' => 'collection_tag',
+			'taxonomy' => 'wpm_collection_tag',
 			'field'    => 'slug',
 			'terms'    => $tag_slugs,
 		],
@@ -92,7 +92,7 @@ function collection_tag_tax_query( array $tags ): ?array {
 }
 
 /**
- * Published collections matching a set of collection_tag slugs.
+ * Published collections matching a set of wpm_collection_tag slugs.
  *
  * @param string[] $tags Tag slugs; see collection_tag_tax_query().
  * @return \WP_Post[]
@@ -228,12 +228,6 @@ function get_collection_by_slug( string $slug ): \WP_Post|false {
 			'name'        => $slug,
 		]
 	);
-	if ( count( $collections ) > 1 ) {
-		trigger_error(
-			'Multiple collections found with the same slug: ' . esc_html( $slug ),
-			E_USER_WARNING
-		);
-	}
 	return $collections ? $collections[0] : false;
 }
 
@@ -276,9 +270,9 @@ function query_associated_objects(
 		true
 	);
 
-	$auto_collection = get_post_meta( $post_id, 'auto_collection', true );
+	$auto_collection = get_post_meta( $post_id, 'wpm_auto_collection', true );
 	if ( $auto_collection ) {
-		$object_tags = get_post_meta( $post_id, 'object_tags', true );
+		$object_tags = get_post_meta( $post_id, 'wpm_object_tags', true );
 		if ( empty( $object_tags ) ) {
 			return null;
 		}
@@ -336,27 +330,9 @@ function query_associated_objects(
 		WPM_PREFIX . 'include_sub_collections',
 		true
 	);
-	if ( $include_sub_collections ) {
-		$sub_collections = get_posts(
-			[
-				'post_type'   => WPM_PREFIX . 'collection',
-				'post_parent' => $post_id,
-				'numberposts' => -1,
-			]
-		);
-		foreach ( $sub_collections as $sub_collection ) {
-			$sub_query = query_associated_objects(
-				$post_status,
-				$sub_collection->ID,
-				1
-			);
-			if ( ! is_null( $sub_query ) ) {
-				$sub_posts = $sub_query->posts;
-				foreach ( $sub_posts as $sub_post ) {
-					$sub_post_ids[] = $sub_post->ID;
-				}
-			}
-		}
+	if ( $include_sub_collections && $collection_term_id && ! $auto_collection ) {
+		// Collection terms are nested the same way as the collections.
+		$tax_query[0]['include_children'] = true;
 	}
 
 	$display_options = get_customizer_settings()[ WPM_PREFIX . 'collection_style' ];
@@ -508,26 +484,20 @@ function get_collection_post_for_term( $term_id ) {
 /**
  * Callback to redirect collection taxonomy term archives.
  *
- * If collection_override_taxonomy option is set, redirect collection taxonomy term
+ * If wpm_collection_override_taxonomy option is set, redirect collection taxonomy term
  * archives to the corresponding collection post instead.
  */
 function collection_redirect() {
-	global $wp_query;
-
-	// Check if we're on a collection taxonomy term archive
-	if (
-		is_null( $wp_query->queried_object ) ||
-		WPM_PREFIX . 'collection_tax' !== $wp_query->queried_object->taxonomy
-	) {
+	if ( ! is_tax( WPM_PREFIX . 'collection_tax' ) ) {
 		return;
 	}
 
 	// Check if the option to override taxonomy archives is enabled
-	if ( ! get_option( 'collection_override_taxonomy', false ) ) {
+	if ( ! get_option( 'wpm_collection_override_taxonomy', false ) ) {
 		return;
 	}
 
-	$collection_post = get_collection_post_for_term( $wp_query->queried_object->term_id );
+	$collection_post = get_collection_post_for_term( get_queried_object_id() );
 	if ( $collection_post ) {
 		wp_safe_redirect( get_permalink( $collection_post->ID ), 308 );
 		exit();

@@ -81,7 +81,7 @@ class Site_Data_Controller extends \WP_REST_Controller {
 	 * @return WP_REST_Response Response containing site data.
 	 */
 	public function get_item( $request ) {
-		$collections = get_collections();
+		$collections = get_collections( 'publish' );
 
 		$collection_names = array_map(
 			function ( $collection ) {

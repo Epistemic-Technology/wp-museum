@@ -454,63 +454,6 @@ class CustomPostType {
 	}
 
 	/**
-	 * Adds post type to query. Helper function for add_to_search and add_to_loop.
-	 *
-	 * @param WP_QUERY $query The query.
-	 * @see CustomPostType::add_to_search()
-	 * @see CustomPostType::add_to_loop()
-	 */
-	private function add_to_query( $query ) {
-		if ( ! is_admin() ) {
-			$post_types      = [];
-			$query_post_type = $query->get( 'post_type' );
-			if ( ! is_null( $query_post_type ) ) {
-				$post_types = $query_post_type;
-			}
-			if ( ! $post_types ) {
-				return $query;
-			}
-			if ( ! is_array( $post_types ) ) {
-				$post_types = [ $post_types ];
-			}
-			if ( ! in_array( $this->options['type'], $post_types, true ) ) {
-				$post_types[] = $this->options['type'];
-			}
-			$query->set( 'post_type', $post_types );
-		}
-		return $query;
-	}
-
-	/**
-	 * Adds this post type to searches.
-	 *
-	 * @param WP_QUERY $query The query.
-	 * @link https://webdevstudios.com/2015/09/01/search-everything-within-custom-post-types/
-	 */
-	public function add_to_search( $query ) {
-		if (
-			$query->is_search() &&
-			$query->is_main_query() &&
-			! empty( $query->get( 's' ) )
-		) {
-			$this->add_to_query( $query );
-		}
-	}
-	/**
-	 * Add this post type to list of post types retrieved by the WordPress loop.
-	 * A hook to call this during pre_get_posts is added on registration if
-	 * include_in_loop is true.
-	 *
-	 * @param WP_QUERY $query The query.
-	 * @link https://stackoverflow.com/questions/29669534/include-custom-post-type-in-wordpress-loop
-	 */
-	public function add_to_loop( $query ) {
-		if ( $query->is_main_query() ) {
-			$this->add_to_query( $query );
-		}
-	}
-
-	/**
 	 * Callback to add $this->template_path to template search.
 	 *
 	 * @param string $single Path to default template.
@@ -584,23 +527,20 @@ class CustomPostType {
 			add_action( 'pre_post_update', [ $this, 'save_main_metabox' ], 10 );
 		}
 
-		add_action(
-			'init',
-			function () use ( $arguments ) {
-				$arguments = $arguments + $this->options['options'];
-				register_post_type( $this->options['type'], $arguments );
-				if ( $arguments['hierarchical'] ) {
-					add_post_type_support(
-						$this->options['type'],
-						'page-attributes'
-					);
-				}
+		$register = function () use ( $arguments ) {
+			$arguments = $arguments + $this->options['options'];
+			register_post_type( $this->options['type'], $arguments );
+			if ( $arguments['hierarchical'] ) {
+				add_post_type_support(
+					$this->options['type'],
+					'page-attributes'
+				);
 			}
-		);
-
-		add_action( 'pre_get_posts', [ $this, 'add_to_search' ] );
-		if ( $this->include_in_loop ) {
-			add_action( 'pre_get_posts', [ $this, 'add_to_loop' ] );
+		};
+		if ( did_action( 'init' ) && ! doing_action( 'init' ) ) {
+			$register();
+		} else {
+			add_action( 'init', $register );
 		}
 
 		if ( '' !== $this->template_path ) {

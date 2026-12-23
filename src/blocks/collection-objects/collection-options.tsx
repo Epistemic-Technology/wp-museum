@@ -12,7 +12,6 @@ import { useState, useEffect } from "@wordpress/element";
 import {
   CheckboxControl,
   SelectControl,
-  RadioControl,
   FormTokenField,
 } from "@wordpress/components";
 
@@ -36,7 +35,6 @@ const CollectionSettingsPanel = (props: CollectionSettingsPanelProps) => {
     autoCollection,
     includeChildCategories,
     includeSubCollections,
-    singlePage,
     objectTags,
   } = useSelect((select) => {
     const { getCurrentPostType, getEditedPostAttribute } = select(
@@ -48,12 +46,11 @@ const CollectionSettingsPanel = (props: CollectionSettingsPanelProps) => {
     const postMeta = getEditedPostAttribute("meta");
     return {
       postType: getCurrentPostType(),
-      associatedCategory: postMeta["associated_category"],
-      autoCollection: !!postMeta["auto_collection"],
-      includeChildCategories: !!postMeta["include_child_categories"],
-      includeSubCollections: !!postMeta["include_sub_collections"],
-      singlePage: !!postMeta["single_page"],
-      objectTags: postMeta["object_tags"] || [],
+      associatedCategory: postMeta["wpm_associated_category"],
+      autoCollection: !!postMeta["wpm_auto_collection"],
+      includeChildCategories: !!postMeta["wpm_include_child_categories"],
+      includeSubCollections: !!postMeta["wpm_include_sub_collections"],
+      objectTags: postMeta["wpm_object_tags"] || [],
     };
   }, []);
 
@@ -93,7 +90,7 @@ const CollectionSettingsPanel = (props: CollectionSettingsPanelProps) => {
   // Update tokens and post meta when the value changes
   const handleTokenChange = (newTokens: (string | { value: string })[]) => {
     setTokens(newTokens as string[]);
-    updateMeta("object_tags", newTokens);
+    updateMeta("wpm_object_tags", newTokens);
   };
 
   return (
@@ -106,11 +103,10 @@ const CollectionSettingsPanel = (props: CollectionSettingsPanelProps) => {
       <CheckboxControl
         label="Automatically Add Objects to Collection"
         checked={autoCollection}
-        onChange={(val) => updateMeta("auto_collection", val)}
+        onChange={(val) => updateMeta("wpm_auto_collection", val)}
       />
       {autoCollection && (
         <>
-          <SelectControl label="Object Type" />
           <FormTokenField
             label="Object tags to include"
             value={tokens}
@@ -123,28 +119,10 @@ const CollectionSettingsPanel = (props: CollectionSettingsPanelProps) => {
           <CheckboxControl
             label="Include Sub Collections"
             checked={includeSubCollections}
-            onChange={(val) => updateMeta("include_sub_collections", val)}
+            onChange={(val) => updateMeta("wpm_include_sub_collections", val)}
           />
         </>
       )}
-      {/* TODO(ts-migration): RadioControl types expect string option values / selected; these boolean values (and the string comparison in onChange) are pre-existing behavior, preserved unchanged. */}
-      <RadioControl
-        label="Collection Display"
-        help={
-          "Should the collection objects and description be " +
-          "displayed as a single page or separately with a toggle?"
-        }
-        selected={singlePage as any}
-        options={
-          [
-            { label: "Single Page", value: true },
-            { label: "Toggle", value: false },
-          ] as any
-        }
-        onChange={(val) =>
-          updateMeta("single_page", val === "true" ? true : false)
-        }
-      />
     </PluginDocumentSettingPanelUntyped>
   );
 };

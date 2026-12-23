@@ -12,72 +12,53 @@ namespace MikeThicke\WPMuseum;
 
 defined( 'ABSPATH' ) || exit;
 
-global $style_defaults;
-
-$style_defaults = [
-	WPM_PREFIX . 'customization_general' => [
-		'using_template' => false,
+/**
+ * Default values for the customizer settings.
+ */
+const STYLE_DEFAULTS = [
+	WPM_PREFIX . 'mobject_style'    => [
+		'collections_breadcrumbs'   => true,
+		'collections_separator'     => ' &middot; ',
+		'field_label_font_weight'   => 'bold',           // Can be bold|normal.
+		'field_label_color'         => '',
+		'field_text_color'          => '',
+		'yes_no_display'            => 'list',           // Can be list|normal.
+		'field_description_display' => 'inline',         // Can be none|inline|expander|tooltip.
+		'display_image_gallery'     => true,
+		'image_gallery_position'    => 'right',          // Can be top|bottom|left|right.
+		'image_gallery_margin'      => 20,
+		'image_margin'              => 10,
+		'image_border_width'        => 10,
+		'image_border_color'        => '',
+		'image_max_width'           => 200,
+		'image_max_height'          => 200,
 	],
-	WPM_PREFIX . 'mobject_style'         => [
-		'collections_breadcrumbs'      => true,
-		'collections_separator'        => ' &middot; ',
-		'field_label_font_weight'      => 'bold',           // Can be bold|normal.
-		'field_label_color'            => '',
-		'field_text_color'             => '',
-		'short_description_max_length' => 100,
-		'yes_no_display'               => 'list',           // Can be list|normal.
-		'field_description_display'    => 'inline',         // Can be none|inline|expander|tooltip.
-		'display_image_gallery'        => true,
-		'image_gallery_position'       => 'right',          // Can be top|bottom|left|right.
-		'image_gallery_margin'         => 20,
-		'image_margin'                 => 10,
-		'image_border_width'           => 10,
-		'image_border_color'           => '',
-		'image_max_width'              => 200,
-		'image_max_height'             => 200,
-	],
-	WPM_PREFIX . 'collection_style'      => [
-		'collection_description'  => 'always',        // Can be always|toggle.
-		'alternate_list_color'    => false,
-		'list_color_1'            => '',
-		'list_color_2'            => '',
-		'list_show_thumbnail'     => true,
-		'list_thumbnail_position' => 'left',
-		'list_image_max_height'   => 150,
-		'list_image_max_width'    => 150,
-		'excerpt_max_length'      => 0,
-		'excerpt_line_height'     => 0.0,
-		'excerpt_font_size'       => 0.0,
-		'posts_per_page'          => 50,
+	WPM_PREFIX . 'collection_style' => [
+		'posts_per_page' => 50,
 	],
 ];
 
 /**
  * Retrieves customizer settings if existing. Missing values are filled in from
- * $style_defaults.
+ * STYLE_DEFAULTS.
  *
- * @return [string=>[string=>bool|int|string]] Array in same format as $style_defaults.
+ * @return [string=>[string=>bool|int|string]] Array in same format as STYLE_DEFAULTS.
  */
 function get_customizer_settings() {
-	global $style_defaults;
-	$styles = [];
-	$styles[ WPM_PREFIX . 'customization_general' ] = get_option(
-		WPM_PREFIX . 'customization_general',
-		$style_defaults[ WPM_PREFIX . 'customization_general' ]
-	);
-	$styles [ WPM_PREFIX . 'mobject_style' ]        = get_option(
+	$styles                                     = [];
+	$styles [ WPM_PREFIX . 'mobject_style' ]    = get_option(
 		WPM_PREFIX . 'mobject_style',
-		$style_defaults[ WPM_PREFIX . 'mobject_style' ]
+		STYLE_DEFAULTS[ WPM_PREFIX . 'mobject_style' ]
 	);
-	$styles [ WPM_PREFIX . 'collection_style' ]     = get_option(
+	$styles [ WPM_PREFIX . 'collection_style' ] = get_option(
 		WPM_PREFIX . 'collection_style',
-		$style_defaults[ WPM_PREFIX . 'collection_style' ]
+		STYLE_DEFAULTS[ WPM_PREFIX . 'collection_style' ]
 	);
 
-	foreach ( $style_defaults as $group_name => $group ) {
+	foreach ( STYLE_DEFAULTS as $group_name => $group ) {
 		foreach ( $group as $setting => $default ) {
 			if ( ! isset( $styles[ $group_name ][ $setting ] ) ) {
-				$styles[ $group_name ][ $setting ] = $style_defaults[ $group_name ][ $setting ];
+				$styles[ $group_name ][ $setting ] = STYLE_DEFAULTS[ $group_name ][ $setting ];
 			}
 		}
 	}
@@ -91,8 +72,7 @@ function get_customizer_settings() {
  * @param WP_CUSTOMIZE_MANAGER $wp_customize The customizer manager.
  */
 function add_settings( $wp_customize ) {
-	global $style_defaults;
-	foreach ( $style_defaults as $style_setting_group_name => $style_setting_group ) {
+	foreach ( STYLE_DEFAULTS as $style_setting_group_name => $style_setting_group ) {
 		foreach ( $style_setting_group as $style_setting_name => $style_setting_default ) {
 			switch ( gettype( $style_setting_default ) ) {
 				case 'boolean':
@@ -138,27 +118,20 @@ function add_sections( $wp_customize ) {
 	$wp_customize->add_panel(
 		WPM_PREFIX . 'customization_panel',
 		[
-			'title' => 'WP Museum',
-		]
-	);
-	$wp_customize->add_section(
-		WPM_PREFIX . 'customization_general_section',
-		[
-			'title' => 'General',
-			'panel' => WPM_PREFIX . 'customization_panel',
+			'title' => __( 'Museum', 'wp-museum' ),
 		]
 	);
 	$wp_customize->add_section(
 		WPM_PREFIX . 'mobject_style_section',
 		[
-			'title' => 'Museum Objects',
+			'title' => __( 'Museum Objects', 'wp-museum' ),
 			'panel' => WPM_PREFIX . 'customization_panel',
 		]
 	);
 	$wp_customize->add_section(
 		WPM_PREFIX . 'collection_style_section',
 		[
-			'title' => 'Collections',
+			'title' => __( 'Collections', 'wp-museum' ),
 			'panel' => WPM_PREFIX . 'customization_panel',
 		]
 	);
@@ -170,19 +143,6 @@ function add_sections( $wp_customize ) {
  * @param WP_CUSTOMIZE_MANAGER $wp_customize The customizer manager.
  */
 function add_controls( $wp_customize ) {
-	/*
-	 * General
-	 */
-	$wp_customize->add_control(
-		WPM_PREFIX . 'customization_general[using_template]',
-		[
-			'label'   => __( 'Use Template?', 'wp-museum' ),
-			'setting' => WPM_PREFIX . 'customization_general[using_template]',
-			'section' => WPM_PREFIX . 'customization_general_section',
-			'type'    => 'checkbox',
-		]
-	);
-
 	/*
 	 * Museum Objects
 	 */
@@ -247,15 +207,6 @@ function add_controls( $wp_customize ) {
 				'section' => WPM_PREFIX . 'mobject_style_section',
 			]
 		)
-	);
-	$wp_customize->add_control(
-		WPM_PREFIX . 'mobject_style[short_description_max_length]',
-		[
-			'label'   => __( 'Short description field max length', 'wp-museum' ),
-			'setting' => WPM_PREFIX . 'mobject_style[short_description_max_length]',
-			'section' => WPM_PREFIX . 'mobject_style_section',
-			'type'    => 'number',
-		]
 	);
 	$wp_customize->add_control(
 		WPM_PREFIX . 'mobject_style[yes_no_display]',
@@ -374,122 +325,9 @@ function add_controls( $wp_customize ) {
 	 * Collections
 	 */
 	$wp_customize->add_control(
-		WPM_PREFIX . 'collection_style[collection_description]',
-		[
-			'label'   => __( 'View collection description', 'wp-museum' ),
-			'setting' => WPM_PREFIX . 'collection_style[collection_description]',
-			'section' => WPM_PREFIX . 'collection_style_section',
-			'type'    => 'radio',
-			'choices' =>
-				[
-					'always' => __( 'Always', 'wp-museum' ),
-					'toggle' => __( 'Toggle', 'wp-museum' ),
-				],
-		]
-	);
-	$wp_customize->add_control(
-		WPM_PREFIX . 'collection_style[alternate_list_color]',
-		[
-			'label'   => __( 'Alternate list background color', 'wp-museum' ),
-			'setting' => WPM_PREFIX . 'collection_style[alternate_list_color]',
-			'section' => WPM_PREFIX . 'collection_style_section',
-			'type'    => 'checkbox',
-		]
-	);
-	$wp_customize->add_control(
-		new \WP_Customize_Color_Control(
-			$wp_customize,
-			WPM_PREFIX . 'collection_style[list_color_1]',
-			[
-				'label'   => __( 'List background color #1', 'wp-museum' ),
-				'setting' => WPM_PREFIX . 'collection_style[list_color_1]',
-				'section' => WPM_PREFIX . 'collection_style_section',
-			]
-		)
-	);
-	$wp_customize->add_control(
-		new \WP_Customize_Color_Control(
-			$wp_customize,
-			WPM_PREFIX . 'collection_style[list_color_2]',
-			[
-				'label'   => __( 'List background color #2', 'wp-museum' ),
-				'setting' => WPM_PREFIX . 'collection_style[list_color_2]',
-				'section' => WPM_PREFIX . 'collection_style_section',
-			]
-		)
-	);
-	$wp_customize->add_control(
-		WPM_PREFIX . 'collection_style[list_thumbnail_position]',
-		[
-			'label'   => __( 'Thumbnail position', 'wp-museum' ),
-			'setting' => WPM_PREFIX . 'collection_style[list_thumbnail_position]',
-			'section' => WPM_PREFIX . 'collection_style_section',
-			'type'    => 'radio',
-			'choices' =>
-				[
-					'left'  => __( 'Left', 'wp-museum' ),
-					'right' => __( 'Right', 'wp-museum' ),
-				],
-		]
-	);
-	$wp_customize->add_control(
-		WPM_PREFIX . 'collection_style[list_show_thumbnail]',
-		[
-			'label'   => __( 'Show thumbnails for list images', 'wp-museum' ),
-			'setting' => WPM_PREFIX . 'collection_style[list_show_thumbnail]',
-			'section' => WPM_PREFIX . 'collection_style_section',
-			'type'    => 'checkbox',
-		]
-	);
-	$wp_customize->add_control(
-		WPM_PREFIX . 'collection_style[list_image_max_height]',
-		[
-			'label'   => __( 'List thumbnail max height', 'wp-museum' ),
-			'setting' => WPM_PREFIX . 'collection_style[list_image_max_height]',
-			'section' => WPM_PREFIX . 'collection_style_section',
-			'type'    => 'number',
-		]
-	);
-	$wp_customize->add_control(
-		WPM_PREFIX . 'collection_style[list_image_max_width]',
-		[
-			'label'   => __( 'List thumbnail max width', 'wp-museum' ),
-			'setting' => WPM_PREFIX . 'collection_style[list_image_max_width]',
-			'section' => WPM_PREFIX . 'collection_style_section',
-			'type'    => 'number',
-		]
-	);
-	$wp_customize->add_control(
-		WPM_PREFIX . 'collection_style[excerpt_max_length]',
-		[
-			'label'   => __( 'Excerpt max length', 'wp-museum' ),
-			'setting' => WPM_PREFIX . 'collection_style[excerpt_max_length]',
-			'section' => WPM_PREFIX . 'collection_style_section',
-			'type'    => 'number',
-		]
-	);
-	$wp_customize->add_control(
-		WPM_PREFIX . 'collection_style[excerpt_font_size]',
-		[
-			'label'   => __( 'Excerpt font size (em)', 'wp-museum' ),
-			'setting' => WPM_PREFIX . 'collection_style[excerpt_font_size]',
-			'section' => WPM_PREFIX . 'collection_style_section',
-			'type'    => 'number',
-		]
-	);
-	$wp_customize->add_control(
-		WPM_PREFIX . 'collection_style[excerpt_line_height]',
-		[
-			'label'   => __( 'Excerpt line height (em)', 'wp-museum' ),
-			'setting' => WPM_PREFIX . 'collection_style[excerpt_line_height]',
-			'section' => WPM_PREFIX . 'collection_style_section',
-			'type'    => 'number',
-		]
-	);
-	$wp_customize->add_control(
 		WPM_PREFIX . 'collection_style[posts_per_page]',
 		[
-			'label'   => __( 'Object excerpts to display per page', 'wp-museum' ),
+			'label'   => __( 'Objects to load for a Collection block', 'wp-museum' ),
 			'setting' => WPM_PREFIX . 'collection_style[posts_per_page]',
 			'section' => WPM_PREFIX . 'collection_style_section',
 			'type'    => 'number',

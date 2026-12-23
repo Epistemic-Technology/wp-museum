@@ -14,7 +14,7 @@ import {
 	getPlugin
 } from '@wordpress/plugins';
 
-import { InspectorControls } from '@wordpress/block-editor';
+import { InspectorControls, useBlockProps } from '@wordpress/block-editor';
 import { PanelBody, SelectControl } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 
@@ -70,10 +70,10 @@ const CollectionObjects = ( { attributes, setAttributes }: CollectionObjectsProp
 	return (
 		<>
 			<InspectorControls>
-				<PanelBody title={ __( 'Display' ) }>
+				<PanelBody title={ __( 'Display', 'wp-museum' ) }>
 					{ /* NOTE(wp-types): SelectControl types expect string values; these numeric value/options work at runtime and are preserved unchanged. */ }
 					<SelectControl
-						label={ __( 'Results per Page' ) }
+						label={ __( 'Results per Page', 'wp-museum' ) }
 						value={ resultsPerPage as any }
 						onChange={ ( val ) => setAttributes( { resultsPerPage: parseInt( val ) } ) }
 						options={ [
@@ -82,19 +82,19 @@ const CollectionObjects = ( { attributes, setAttributes }: CollectionObjectsProp
 							{ value: 60,  label: '60' },
 							{ value: 80,  label: '80' },
 							{ value: 100, label: '100' },
-							{ value: -1,  label: __( 'Unlimited' ) },
+							{ value: -1,  label: __( 'Unlimited', 'wp-museum' ) },
 						] as any }
 					/>
 				</PanelBody>
 			</InspectorControls>
-			<div>
-				<h2>Associated Objects</h2>
+			<div { ...useBlockProps() }>
+				<h2>{ __( 'Associated Objects', 'wp-museum' ) }</h2>
 				{ associatedObjects.length > 0 ?
 					<ObjectEditorTable
 						mObjects = { associatedObjects }
 					/>
 					:
-					<em>No objects found.</em>
+					<em>{ __( 'No objects found.', 'wp-museum' ) }</em>
 				}
 			</div>
 		</>

@@ -24,23 +24,6 @@ function mobject_excerpt_filter( $excerpt_text, $post ) {
 }
 
 /**
- * Filter to Override default excerpt length if excerpt length for object rows
- * is set in customizer.
- *
- * @param int $length The default lenght.
- */
-function mobject_excerpt_length( $length ) {
-	if ( is_admin() ) {
-		return $length;
-	}
-	$display_options = get_customizer_settings()[ WPM_PREFIX . 'collection_style' ];
-	if ( $display_options['excerpt_max_length'] ) {
-		return $display_options['excerpt_max_length'];
-	}
-	return $length;
-}
-
-/**
  * Filter to add collection breadcrumbs to museum object posts.
  *
  * @param string $content The post content.
@@ -50,7 +33,7 @@ function mobject_excerpt_length( $length ) {
  */
 function mobject_collection_breadcrumbs( $content, $fields = false ) {
 	$post = get_queried_object();
-	if ( ! $post || ! in_the_loop() || ! is_main_query() || is_embed() ) {
+	if ( ! $post instanceof \WP_Post || ! in_the_loop() || ! is_main_query() || is_embed() ) {
 		return $content;
 	}
 
@@ -75,38 +58,6 @@ function mobject_collection_breadcrumbs( $content, $fields = false ) {
 }
 
 /**
- * Generate image sizes for post row thumbnails.
- */
-function generate_image_sizes() {
-	$display_options = get_customizer_settings()[ WPM_PREFIX . 'collection_style' ];
-
-	add_image_size(
-		WPM_PREFIX . 'list_thumb',
-		$display_options['list_image_max_width'],
-		$display_options['list_image_max_height']
-	);
-}
-
-/**
- * Returns the first thumbnail of a post.
- *
- * @param int $post_id The post's id.
- */
-function first_thumbnail( $post_id ) {
-	$attachments = get_attached_media( 'image', $post_id );
-
-	if ( $attachments ) {
-		$attachment       = reset( $attachments );
-		$image_attributes = wp_get_attachment_image_src(
-			$attachment->ID,
-			'thumb'
-		);
-		return $image_attributes;
-	}
-	return '';
-}
-
-/**
  * Generate CSS text from an array of selectors, attributes, and values.
  *
  * @param [string => [string => string] ] $css_array CSS array - [selector => [attribute => value ] ].
@@ -125,10 +76,13 @@ function css_from_array( $css_array ) {
 }
 
 /**
- * Insert CSS for museum objects into header.
+ * CSS for museum object pages, as set in the customizer.
+ *
+ * @return string CSS, or an empty string on other pages.
  */
-function object_css() {
-	if ( is_singular( get_object_type_names() ) ) {
+function object_css(): string {
+	$object_types = get_object_type_names();
+	if ( $object_types && is_singular( $object_types ) ) {
 		$display_options = get_customizer_settings()[ WPM_PREFIX . 'mobject_style' ];
 		$styles          = [];
 
@@ -218,63 +172,9 @@ function object_css() {
 		$styles['.child-object-thumb']['object-fit']   = 'cover';
 		$styles['.child-object-thumb']['margin-right'] = '1em';
 
-		echo '<style type="text/css">';
-		echo esc_html( css_from_array( $styles ) );
-		echo '</style>';
+		return wp_strip_all_tags( css_from_array( $styles ) );
 	}
-}
-
-/**
- * Insert css for collections into header.
- */
-function collection_css() {
-	if ( is_singular( WPM_PREFIX . 'collection' ) ) {
-		$display_options = get_customizer_settings()[ WPM_PREFIX . 'collection_style' ];
-		$styles          = [];
-
-		if ( ! $display_options['list_color_1'] ) {
-			$display_options['list_color_1'] = 'transparent';
-		}
-		if ( ! $display_options['list_color_2'] ) {
-			$display_options['list_color_2'] = 'transparent';
-		}
-		if ( $display_options['alternate_list_color'] ) {
-			$styles[ '.' . WPM_PREFIX . 'object-row:nth-child(odd)' ]['background-color']  = $display_options['list_color_1'];
-			$styles[ '.' . WPM_PREFIX . 'object-row:nth-child(even)' ]['background-color'] = $display_options['list_color_2'];
-		} else {
-			$styles[ '.' . WPM_PREFIX . 'object-row' ]['background-color'] =
-				$display_options['list_color_1'];
-		}
-		$styles[ '.' . WPM_PREFIX . 'object-row a' ]['text-decoration']    =
-			'none !important';
-		$styles[ '.' . WPM_PREFIX . 'object-row a' ]['color']              =
-			'inherit !important';
-		$styles[ '.' . WPM_PREFIX . 'object-row-thumbnail' ]['float']      =
-			$display_options['list_thumbnail_position'];
-		$styles[ '.' . WPM_PREFIX . 'object-row-thumbnail' ]['max-width']  =
-			$display_options['list_image_max_width'] . 'px';
-		$styles[ '.' . WPM_PREFIX . 'object-row-thumbnail' ]['max-height'] =
-			$display_options['list_image_max_height'] . 'px';
-		$styles[ '.' . WPM_PREFIX . 'object-row-thumbnail' ]['margin']     = '20px';
-		$styles[ '.' . WPM_PREFIX . 'object-row-textwrapper' ][ 'margin-' . $display_options['list_thumbnail_position'] ] = $display_options['list_image_max_width'] + 20 . 'px';
-		$styles[ '.' . WPM_PREFIX . 'object-row h4' ]['clear'] = 'none';
-		if ( $display_options['excerpt_line_height'] ) {
-			$styles[ '.' . WPM_PREFIX . 'object-row-excerpt' ]['line-height'] =
-				$display_options['excerpt_line_height'] . 'em';
-		}
-		if ( $display_options['excerpt_font_size'] ) {
-			$styles[ '.' . WPM_PREFIX . 'object-row-excerpt' ]['font-size'] =
-				$display_options['excerpt_font_size'] . 'em';
-		}
-
-		$styles[ '.' . WPM_PREFIX . 'object-row' ]['padding']    = '10px';
-		$styles[ '.' . WPM_PREFIX . 'object-row' ]['min-height'] =
-			$display_options['list_image_max_height'] + 40 . 'px';
-
-		echo '<style type="text/css">';
-		echo esc_html( css_from_array( $styles ) );
-		echo '</style>';
-	}
+	return '';
 }
 
 /**
@@ -288,7 +188,7 @@ function collection_css() {
  */
 function post_status_indicator( $wp_admin_bar ) {
 	global $post;
-	if ( ! get_option( 'show_post_status' ) ) {
+	if ( ! get_option( 'wpm_show_post_status' ) ) {
 		return;
 	}
 	if ( $post ) {
@@ -297,7 +197,8 @@ function post_status_indicator( $wp_admin_bar ) {
 			$status = 'public';
 		}
 
-		$content = "Status: $status";
+		/* translators: %s: post status, eg. draft. */
+		$content = esc_html( sprintf( __( 'Status: %s', 'wp-museum' ), $status ) );
 
 		$wp_admin_bar->add_node(
 			[

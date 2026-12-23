@@ -19,7 +19,7 @@ import './editor.scss';
 import './style.scss';
 
 registerMuseumBlock( 'wp-museum/object-meta-block', {
-	title : __( 'Object Fields' ),
+	title : __( 'Object Fields', 'wp-museum' ),
 	icon : museum,
 	category : 'wp-museum',
 	edit : edit,

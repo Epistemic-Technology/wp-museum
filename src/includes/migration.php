@@ -198,8 +198,6 @@ function migrate_category_to_collection( $category_id, $parent_term_id = 0, &$lo
 
 	if ( count( $objects ) === 0 ) {
 		$log[] = 'WARNING: No objects found in category: ' . $category->name . ' (ID: ' . $category_id . ')';
-		// Debug information about the category
-		$log[] = 'Category details: ' . print_r( $category, true );
 	}
 
 	$assigned_count = 0;
@@ -329,9 +327,9 @@ function migrate_collections_to_terms( &$log = [] ) {
 		}
 
 		$term_id             = $mappings[ $collection->ID ];
-		$associated_category = get_post_meta( $collection->ID, 'associated_category', true );
+		$associated_category = get_post_meta( $collection->ID, 'wpm_associated_category', true );
 
-		if ( ! $associated_category || $associated_category == -1 ) {
+		if ( ! $associated_category || -1 === (int) $associated_category ) {
 			$log[] = 'Collection "' . $collection->post_title . '" (ID: ' . $collection->ID . ') has no associated category.';
 			continue;
 		}
@@ -402,7 +400,7 @@ function run_collection_migration( $force = false ) {
 	// Start logging
 	$log   = [];
 	$log[] = 'Starting collection migration... ' . ( $force ? '(forced)' : '' );
-	$log[] = 'Time: ' . date( 'Y-m-d H:i:s' );
+	$log[] = 'Time: ' . gmdate( 'Y-m-d H:i:s' );
 
 	// Find the Collections category
 	$collections_cat_id = get_collections_category_id();
@@ -434,7 +432,7 @@ function run_collection_migration( $force = false ) {
 	update_option( WPM_PREFIX . 'collection_migration_log', $log );
 
 	// Redirect to admin page with success message
-	wp_safe_redirect( admin_url( 'admin.php?page=wp-museum-migration&migration_complete=1' ) );
+	wp_safe_redirect( admin_url( 'admin.php?page=collection-migration&migration_complete=1' ) );
 	exit;
 }
 
@@ -451,7 +449,7 @@ function add_force_migration_button() {
 
 	?>
 	<div class="wrap">
-		<h1>WP Museum Collection Migration</h1>
+		<h1>Museum Collection Migration</h1>
 		
 		<h2>Category to Collection Migration</h2>
 		<p>This will migrate your WordPress categories to collection taxonomy terms.</p>
@@ -485,6 +483,10 @@ function add_force_migration_button() {
  * Add a menu item for the migration tool.
  */
 function add_migration_menu() {
+	// Only sites that used categories for collections have anything to migrate.
+	if ( ! get_collections_category_id() && ! get_option( WPM_PREFIX . 'collection_migration_log' ) ) {
+		return;
+	}
 	add_management_page(
 		'Collection Migration',
 		'Collection Migration',
@@ -571,7 +573,7 @@ function is_collection_migration_completed() {
  * Display the migration log in the admin area.
  */
 function display_migration_log() {
-	if ( ! current_user_can( 'administrator' ) ) {
+	if ( ! current_user_can( 'manage_options' ) ) {
 		return;
 	}
 
@@ -621,12 +623,12 @@ add_action( 'admin_notices', __NAMESPACE__ . '\display_migration_log' );
 function force_collection_term_migration() {
 	$log   = [];
 	$log[] = 'Starting forced migration of collections to taxonomy terms...';
-	$log[] = 'Time: ' . date( 'Y-m-d H:i:s' );
+	$log[] = 'Time: ' . gmdate( 'Y-m-d H:i:s' );
 
 	$mappings = migrate_collections_to_terms( $log );
 
 	$log[] = 'Completed forced migration of collections to taxonomy terms.';
-	$log[] = 'Time: ' . date( 'Y-m-d H:i:s' );
+	$log[] = 'Time: ' . gmdate( 'Y-m-d H:i:s' );
 
 	update_option( WPM_PREFIX . 'collection_migration_log', $log );
 

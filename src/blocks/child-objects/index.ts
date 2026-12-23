@@ -18,7 +18,7 @@ import { museum } from '../../icons';
 
 
 registerMuseumBlock( 'wp-museum/child-objects-block', {
-	title : __( 'Object Fields' ),
+	title : __( 'Child Objects', 'wp-museum' ),
 	icon : museum,
 	category : 'wp-museum',
 	edit,

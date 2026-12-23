@@ -25,7 +25,7 @@ $bool_yes_fields    = [];
 foreach ( $fields as $field ) {
 	$meta_value = get_post_meta( $post->ID, $field->slug, true );
 	// Public can only view fields marked as "public".
-	if ( ! $field->public && ! current_user_can( 'read_private_posts' ) ) {
+	if ( ! $field->public && ! can_view_unpublished_objects() ) {
 		continue;
 	}
 	if ( ! $field->public ) {
@@ -39,7 +39,7 @@ foreach ( $fields as $field ) {
 			'list' === $display_options['yes_no_display']
 		) {
 		if ( '1' === $meta_value ) {
-			$bool_yes_fields[] = $field->name;
+			$bool_yes_fields[] = [ $field->name, $priv ];
 		}
 	} else {
 		$description_mode = $display_options['field_description_display'] ?? 'none';
@@ -49,29 +49,30 @@ foreach ( $fields as $field ) {
 			$label_title_attr = ' title="' . esc_attr( $field->public_description ) . '"';
 		}
 		if ( ! is_string( $meta_value ) || strlen( $meta_value ) > 39 ) {
-			$field_text = '<div class="' . WPM_PREFIX . 'field-label-div"' . $label_title_attr . '>' . $field->name . ':</div>';
+			$field_text = '<div class="' . WPM_PREFIX . 'field-label-div"' . $label_title_attr . '>' . esc_html( $field->name ) . ':</div>';
 		} else {
-			$field_text = '<span class="' . WPM_PREFIX . 'field-label"' . $label_title_attr . '>' . $field->name . ':</span> ';
+			$field_text = '<span class="' . WPM_PREFIX . 'field-label"' . $label_title_attr . '>' . esc_html( $field->name ) . ':</span> ';
 		}
 		if ( 'flag' === $field->type ) {
 			if ( '1' === $meta_value ) {
-				$field_text .= 'Yes';
+				$field_text .= esc_html__( 'Yes', 'wp-museum' );
 			} else {
-				$field_text .= 'No';
+				$field_text .= esc_html__( 'No', 'wp-museum' );
 			}
 		} elseif ( 'multiple' === $field->type ) {
-			if ( ! $meta_value ) {
-				$field_text .= '';
-			} else {
-				$field_text .= implode( '; ', $meta_value );
-			}
+			$field_text .= implode( '; ', array_filter( (array) $meta_value, 'is_scalar' ) );
 		} elseif ( 'measure' === $field->type ) {
-			if ( count( $meta_value ) > 0 ) {
-				if ( 1 === $field->dimensions['n'] ) {
-					$field_text .= $meta_value[0];
+			// Unset until the field has been saved at least once.
+			if ( is_array( $meta_value ) && count( $meta_value ) > 0 ) {
+				$dimension_count = intval( $field->dimensions['n'] ?? 1 );
+				if ( $dimension_count <= 1 ) {
+					$field_text .= trim( ( $meta_value[0] ?? '' ) . ' ' . $field->units );
 				} else {
-					for ( $i = 0; $i < $field->dimensions['n']; $i++ ) {
-						$field_text .= $field->dimensions['labels'][ $i ] . ': ' . $meta_value[ $i ] . ' ' . $field->units . ' ';
+					for ( $i = 0; $i < $dimension_count; $i++ ) {
+						if ( ! isset( $meta_value[ $i ] ) ) {
+							continue;
+						}
+						$field_text .= ( $field->dimensions['labels'][ $i ] ?? '' ) . ': ' . $meta_value[ $i ] . ' ' . $field->units . ' ';
 					}
 				}
 			}
@@ -102,10 +103,10 @@ foreach ( $fields as $field ) {
 	$custom_fields_html .= '</div>';
 }
 if ( count( $bool_yes_fields ) > 0 ) {
-	$custom_fields_html .= '<div class="' . WPM_PREFIX . 'field-label-div">Flags:</div>';
+	$custom_fields_html .= '<div class="' . WPM_PREFIX . 'field-label-div">' . esc_html__( 'Flags:', 'wp-museum' ) . '</div>';
 	$custom_fields_html .= '<ul>';
-	foreach ( $bool_yes_fields as $field ) {
-		$custom_fields_html .= "<li class='$priv'>$field</li>";
+	foreach ( $bool_yes_fields as [ $flag_name, $flag_class ] ) {
+		$custom_fields_html .= "<li class='" . esc_attr( trim( $flag_class ) ) . "'>" . esc_html( $flag_name ) . '</li>';
 	}
 	$custom_fields_html .= '</ul>';
 }
@@ -114,7 +115,7 @@ if ( count( $bool_yes_fields ) > 0 ) {
 $object_children_html = '';
 $child_kinds          = $object_kind->get_children();
 $child_ids            = get_post_meta( $post->ID, WPM_PREFIX . 'child_objects', true );
-if ( $child_kinds && $child_ids ) {
+if ( $child_kinds && is_array( $child_ids ) ) {
 	foreach ( $child_kinds as $child_kind ) {
 		if (
 			isset( $child_ids[ $child_kind->kind_id ] ) &&
@@ -124,19 +125,24 @@ if ( $child_kinds && $child_ids ) {
 			$object_children_html .= '<h2>' . esc_html( $child_kind->label_plural ) . '</h2>';
 			foreach ( $child_ids[ $child_kind->kind_id ] as $child_id ) {
 				$child_post = get_post( $child_id );
-				$thumbnail  = get_object_thumbnail( $child_post->ID );
-				$link       = get_permalink( $child_post );
-				$title      = get_the_title( $child_post );
+				if ( ! can_read_museum_post( $child_post, [ $child_kind->type_name ] ) ) {
+					continue; // Unpublished, or deleted since it was linked.
+				}
+				$thumbnail = get_object_thumbnail( $child_post->ID );
+				$link      = get_permalink( $child_post );
+				$title     = get_the_title( $child_post );
 
 				ob_start();
 				?>
 				<div class='child-object'>
-					<img class='child-object-thumb' src='<?= esc_url( $thumbnail[0] ) ?>' alt='<?= esc_attr( $title ) ?>' />
+					<?php if ( $thumbnail ) : ?>
+						<img class='child-object-thumb' src='<?php echo esc_url( $thumbnail[0] ); ?>' alt='<?php echo esc_attr( $title ); ?>' />
+					<?php endif; ?>
 					<div class='child-object-content'>
-						<h3><?= esc_html( $title ) ?></h3>
-						<?= wp_kses_post( get_the_excerpt( $child_post ) ) ?>
+						<h3><?php echo esc_html( $title ); ?></h3>
+						<?php echo wp_kses_post( get_the_excerpt( $child_post ) ); ?>
 						<div class='child-view-link'>
-							<a href='<?= esc_url( $link ) ?>' aria-label='View <?= esc_attr( $title ) ?>'>View</a>
+							<a href='<?php echo esc_url( $link ); ?>' aria-label='<?php /* translators: %s: object title. */ echo esc_attr( sprintf( __( 'View %s', 'wp-museum' ), $title ) ); ?>'><?php esc_html_e( 'View', 'wp-museum' ); ?></a>
 						</div>
 					</div>
 				</div>
@@ -152,13 +158,15 @@ if ( $child_kinds && $child_ids ) {
 ?>
 <div class='wpm-objectposttype-block'>
 	<div class='wpm-objectposttype-content'>
+		<?php if ( $display_options['display_image_gallery'] ) : ?>
 		<div
-			class='wpm-objectposttype-image-gallery <?= esc_attr( $display_options['image_gallery_position'] ) ?>'
-			data-post-ID='<?= intval( $post->ID ) ?>'
+			class='wpm-objectposttype-image-gallery <?php echo esc_attr( $display_options['image_gallery_position'] ); ?>'
+			data-post-ID='<?php echo intval( $post->ID ); ?>'
 		>
 		</div>
-		<?= wp_kses_post( $custom_fields_html ) ?>
-		<?= wp_kses_post( $object_children_html ) ?>
+		<?php endif; ?>
+		<?php echo wp_kses_post( $custom_fields_html ); ?>
+		<?php echo wp_kses_post( $object_children_html ); ?>
 	</div>
 </div>
 <?php

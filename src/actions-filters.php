@@ -21,40 +21,13 @@ defined( 'ABSPATH' ) || exit;
  * Global Actions
  */
 
-// Stop auto refresh of pages when debugging.
-if ( defined( 'WP_DEBUG' ) && WP_DEBUG === true ) {
-	add_action(
-		'init',
-		function () {
-			wp_deregister_script( 'heartbeat' );
-			// wp-auth-check depends on heartbeat; deregister to avoid a
-			// doing-it-wrong notice in WP 6.9.1+ for the orphaned dependency.
-			wp_deregister_script( 'wp-auth-check' );
-		},
-		1
-	);
-	add_action(
-		'init',
-		function () {
-			flush_rewrite_rules();
-		}
-	);
-}
-
 /**
- * Flush rewrite rules on plugin activation.
+ * Rewrite rules depend on the museum's object types, so they are rebuilt after
+ * activation and whenever an object type is added, changed or removed.
+ *
+ * @see object-post-types.php::maybe_flush_rewrite_rules()
  */
-register_activation_hook(
-	__FILE__,
-	function () {
-		add_action(
-			'init',
-			function () {
-				flush_rewrite_rules();
-			}
-		);
-	}
-);
+add_action( 'init', __NAMESPACE__ . '\maybe_flush_rewrite_rules', 100 );
 
 /**
  * Remove capabilities upon plugin deactivation (cleans up db).
@@ -62,18 +35,18 @@ register_activation_hook(
  * @see capabilities.php::remove_museum_capabilities()
  */
 register_deactivation_hook(
-	PLUGIN_BASENAME,
+	PLUGIN_FILE,
 	__NAMESPACE__ . '\remove_museum_capabilities'
 );
 
 /**
  * Delete options and tables on plugin deletion.
  *
- * (If clear_data_on_uninstall is false, will not delete any data on uninstall.)
+ * (If wpm_clear_data_on_uninstall is false, will not delete any data on uninstall.)
  *
  * @see cleanup.php:do_cleanup()
  */
-register_uninstall_hook( PLUGIN_BASENAME, __NAMESPACE__ . '\do_cleanup' );
+register_uninstall_hook( PLUGIN_FILE, __NAMESPACE__ . '\do_cleanup' );
 
 /**
  * Creates and registers museum object post types from database.
@@ -88,13 +61,6 @@ add_action( 'init', __NAMESPACE__ . '\create_mobject_post_types', 1 );
  * @see database-functions.php::db_version_check()
  */
 add_action( 'plugins_loaded', __NAMESPACE__ . '\db_version_check', 10 );
-
-/**
- * Generate image sizes for post row thumbnails.
- *
- * @see display.php::generat_image_sizes()
- */
-add_action( 'plugins_loaded', __NAMESPACE__ . '\generate_image_sizes' );
 
 /**
  * Register REST routes.
@@ -157,34 +123,6 @@ add_action( 'template_redirect', __NAMESPACE__ . '\\handle_oai_pmh_request' );
 add_filter( 'posts_where', __NAMESPACE__ . '\post_search_filter', 10, 2 );
 
 /**
- * Add post_title and post_content to WP_QUERY query vars.
- *
- * @see custom-post-type-functions.php::add_title_content_query_vars()
- * @see custom-post-type-functions.php::post_search_filter()
- */
-add_filter( 'query_vars', __NAMESPACE__ . '\add_title_content_query_vars' );
-
-/*****************************************************************************
- *
- * Global Filters
- */
-
-/**
- * Allows for targetted searches of post_title and post_content.
- *
- * @see custom-post-type-functions.php::post_search_filter()
- */
-add_filter( 'posts_where', __NAMESPACE__ . '\post_search_filter', 10, 2 );
-
-/**
- * Add post_title and post_content to WP_QUERY query vars.
- *
- * @see custom-post-type-functions.php::add_title_content_query_vars()
- * @see custom-post-type-functions.php::post_search_filter()
- */
-add_filter( 'query_vars', __NAMESPACE__ . '\add_title_content_query_vars' );
-
-/**
  * Extend search to also match catalogue ID fields on museum objects so
  * LinkControl and core's /wp/v2/search find objects by ID, not just title.
  *
@@ -242,13 +180,6 @@ add_filter( 'posts_clauses', __NAMESPACE__ . '\filter_object_list_by_health', 10
 add_action( 'admin_notices', __NAMESPACE__ . '\health_filter_admin_notice' );
 
 /**
- * Adds javascript to upload image attachments to object posts.
- *
- * @see object-ajax.php::wpm_media_box_enqueue
- */
-add_action( 'admin_enqueue_scripts', __NAMESPACE__ . '\wpm_media_box_enqueue' );
-
-/**
  * Creates settings for customizer.
  */
 add_action( 'customize_register', __NAMESPACE__ . '\register_customization' );
@@ -269,7 +200,7 @@ add_action(
 			WPM_PREFIX . 'admin-styles',
 			WPM_BASE_URL . 'admin/admin-style.css',
 			[],
-			CSS_VERSION
+			PLUGIN_VERSION
 		);
 	}
 );
@@ -295,33 +226,20 @@ add_filter(
  */
 
 /**
- * Generates CSS for museum objects, and inserts into page header
- * for front end display.
+ * Load general css for frontend, plus the styles set in the customizer.
  *
- * @see display.php::object_css()
- */
-add_action( 'wp_head', __NAMESPACE__ . '\object_css' );
-
-/**
- * Generates CSS for collections, and inserts into page header
- * for front end display.
- *
- * @see display.php::object_css()
- */
-add_action( 'wp_head', __NAMESPACE__ . '\collection_css' );
-
-/**
- * Load general css for frontend.
+ * @see display-functions.php::object_css()
  */
 add_action(
 	'wp_enqueue_scripts',
 	function () {
 		wp_enqueue_style(
 			WPM_PREFIX . 'frontend-styles',
-			plugin_dir_url( __FILE__ ) . 'style.css',
+			WPM_BASE_URL . 'style.css',
 			[],
-			CSS_VERSION
+			PLUGIN_VERSION
 		);
+		wp_add_inline_style( WPM_PREFIX . 'frontend-styles', object_css() );
 	}
 );
 
@@ -372,74 +290,8 @@ add_filter(
 	2
 );
 
-/*****************************************************************************
- *
- * AJAX
- */
-
 /**
- * Creates a new post with same type as current post and sets current post as its parent.
- *
- * @see object-ajax.php::create_new_obj_aj()
- */
-add_action( 'wp_ajax_create_new_obj_aj', __NAMESPACE__ . '\create_new_obj_aj' );
-
-/**
- * Remove an image attachment from an object.
- *
- * @see object-ajax.php::remove_image_attachment_aj()
- */
-add_action(
-	'wp_ajax_remove_image_attachment_aj',
-	__NAMESPACE__ . '\remove_image_attachment_aj'
-);
-
-/**
- * Moves an image attachment for object post types when the left or right arrows are clicked.
- *
- * @see object-ajax.php::swap_image_order_aj()
- */
-add_action(
-	'wp_ajax_swap_image_order_aj',
-	__NAMESPACE__ . '\swap_image_order_aj'
-);
-
-/**
- * Adds images to object image box after selection/upload through WP Media popup.
- *
- * @see object-ajax.php::add_gallery_images_aj()
- */
-add_action(
-	'wp_ajax_add_gallery_images_aj',
-	__NAMESPACE__ . '\add_gallery_images_aj'
-);
-
-/**
- * Generates zip file of object images and makes available for download.
- *
- * @see import-export.php::export_images_aj()
- */
-add_action( 'wp_ajax_export_images_aj', __NAMESPACE__ . '\export_images_aj' );
-
-/**
- * Deletes a kind from the museum administration page.
- *
- * @see object-admin-functions.php::delete_kind_aj()
- */
-add_action( 'wp_ajax_delete_kind_aj', __NAMESPACE__ . '\delete_kind_aj' );
-
-/**
- * Deletes an image backup zip from the museum administration page.
- *
- * @see object-admin-functions.php::delete_image_zip_aj()
- */
-add_action(
-	'wp_ajax_delete_image_zip_aj',
-	__NAMESPACE__ . '\delete_image_zip_aj'
-);
-
-/**
- * Redirects cateogry pages to collection pages.
+ * Redirects collection taxonomy archives to collection pages.
  *
  * @see collection-functions.php::collection_redirect()
  */

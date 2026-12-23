@@ -98,7 +98,7 @@ $font_size = (float) $fontSize;
 <div class="info-outer-div">
 	<div class="infobox-body-wrapper img-<?php echo esc_attr( $img_align ); ?>">
 		<?php if ( $linkToObject ) : ?>
-			<a class="object-link" href="<?php echo esc_url( $objectURL ); ?>">Hidden Link Text</a>
+			<a class="object-link" href="<?php echo esc_url( $objectURL ); ?>" aria-label="<?php echo esc_attr( $title ); ?>"></a>
 		<?php endif; ?>
 		<?php if ( ! is_null( $imgURL ) && $displayImage ) : ?>
 			<div class="infobox-img-wrapper">

@@ -201,8 +201,12 @@ class MObjectField {
 			$instance->factors = [];
 		}
 
-		// Ensure that slug exists and is unique.
-		$instance->set_field_slug_from_name();
+		// The slug is the meta key the field's values are stored under, so it
+		// never changes once the field exists.
+		$instance->slug = $row->slug ?? '';
+		if ( ! $instance->slug ) {
+			$instance->set_field_slug_from_name();
+		}
 
 		// Clean dimensions object.
 		$instance->set_dimensions(
@@ -275,13 +279,32 @@ class MObjectField {
 			$instance->factors = [];
 		}
 
-		// Ensure that slug exists and is unique.
-		$instance->set_field_slug_from_name();
+		$instance->slug = $instance->saved_slug();
+		if ( ! $instance->slug ) {
+			$instance->set_field_slug_from_name();
+		}
 		$instance->set_dimensions(
 			isset( $field_data['dimensions'] ) ? $field_data['dimensions'] : []
 		);
 
 		return $instance;
+	}
+
+	/**
+	 * The slug this field already has in the database, if it has been saved.
+	 */
+	private function saved_slug(): string {
+		global $wpdb;
+		if ( $this->field_id <= 0 ) {
+			return '';
+		}
+		return (string) $wpdb->get_var(
+			$wpdb->prepare(
+				'SELECT slug FROM %i WHERE field_id = %d',
+				$wpdb->prefix . WPM_PREFIX . 'mobject_fields',
+				$this->field_id
+			)
+		);
 	}
 
 	/**
@@ -297,19 +320,12 @@ class MObjectField {
 			return;
 		}
 
-		$name = preg_replace( '/[^A-Za-z0-9 ]/', '', $this->name );
+		$name = preg_replace( '/[^A-Za-z0-9 ]/', '', remove_accents( $this->name ) );
 		$name = preg_replace( '/\s+/', '-', $name );
 		$name = substr( trim( strtolower( $name ) ), 0, 255 );
-
-		// Check if the table exists before querying it
-		$table_exists = $wpdb->get_var(
-			$wpdb->prepare( 'SHOW TABLES LIKE %s', $table_name )
-		);
-
-		// If table doesn't exist (e.g., during tests), just use the basic slug
-		if ( ! $table_exists ) {
-			$this->slug = $name;
-			return;
+		if ( '' === trim( $name, '-' ) && '' !== $this->name ) {
+			// Nothing usable, eg. a name in a non-Latin script.
+			$name = 'field-' . substr( md5( $this->name ), 0, 8 );
 		}
 
 		$duplicates        = true;

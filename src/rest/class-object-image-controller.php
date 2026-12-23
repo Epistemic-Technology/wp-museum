@@ -132,7 +132,10 @@ class Object_Image_Controller extends \WP_REST_Controller {
 	 * WP_Error object on failure.
 	 */
 	public function update_item( $request ) {
-		$post         = get_post_for_rest( $request['id'] );
+		$post = get_post_for_rest( $request['id'], get_object_type_names() );
+		if ( is_wp_error( $post ) ) {
+			return $post;
+		}
 		$request_data = json_decode( $request->get_body(), false );
 
 		if ( isset( $request_data->images ) ) {
@@ -165,7 +168,7 @@ class Object_Image_Controller extends \WP_REST_Controller {
 	 * @param WP_REST_Request $request The REST Request object.
 	 */
 	public function get_items( $request ) {
-		$post = get_post_for_rest( $request['id'] );
+		$post = get_post_for_rest( $request['id'], get_object_type_names() );
 
 		if ( is_wp_error( $post ) ) {
 			return $post;
@@ -177,6 +180,9 @@ class Object_Image_Controller extends \WP_REST_Controller {
 		$associated_image_data = [];
 		foreach ( $images as $image_id => $sort_order ) {
 			$image_post = get_post( $image_id );
+			if ( ! $image_post ) {
+				continue; // Deleted from the media library.
+			}
 			$image_data = [];
 
 			$image_data['title']       = $image_post->post_title;

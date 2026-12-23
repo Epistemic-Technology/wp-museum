@@ -259,7 +259,7 @@ const StatisticsPanel = () => {
               : "None registered"
           }
           loading={loading}
-          href="admin.php?page=museum_remote"
+          href="admin.php?page=wpm-react-admin-museum-remote"
         />
       </div>
     </div>
@@ -644,7 +644,6 @@ const QuickActions = () => {
       label: "Manage Object Kinds",
       href: "admin.php?page=wpm-react-admin-objects",
     },
-    { label: "Import / Export CSV", href: "admin.php?page=wpm-objects-admin" },
   ];
 
   return (

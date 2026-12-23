@@ -502,9 +502,6 @@ const Main = (props: MainProps) => {
             >
               Export CSV
             </Button>
-            <Button variant="secondary">
-              Import CSV
-            </Button>
             <Button
               variant="secondary"
               onClick={() => exportKind(kindItem)}

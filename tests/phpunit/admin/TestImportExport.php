@@ -130,7 +130,7 @@ class TestImportExport extends WP_UnitTestCase {
 		$_GET[ WPMuseum\WPM_PREFIX . 'ot_csv' ] = $this->test_kind->kind_id;
 		$_GET['sort_col'] = 'post_title';
 		$_GET['sort_dir'] = 'asc';
-		$_GET['wpm-objects-admin-nonce'] = wp_create_nonce( 'd78HG@YsELh2KByUgCTuDCepW' );
+		$_REQUEST['wpm-objects-admin-nonce'] = $_GET['wpm-objects-admin-nonce'] = wp_create_nonce( 'wpm_export_csv' );
 
 		// Start output buffering to capture the CSV output
 		ob_start();
@@ -197,15 +197,10 @@ class TestImportExport extends WP_UnitTestCase {
 	public function test_export_csv_with_invalid_nonce() {
 		// Set up the GET parameters with invalid nonce
 		$_GET[ WPMuseum\WPM_PREFIX . 'ot_csv' ] = $this->test_kind->kind_id;
-		$_GET['wpm-objects-admin-nonce'] = 'invalid_nonce';
+		$_REQUEST['wpm-objects-admin-nonce'] = $_GET['wpm-objects-admin-nonce'] = 'invalid_nonce';
 
-		// During tests, nonce check is bypassed, so this should work normally
-		ob_start();
+		$this->expectException( 'WPDieException' );
 		WPMuseum\export_csv();
-		$output = ob_get_clean();
-
-		// Should get CSV output even with invalid nonce during tests
-		$this->assertNotEmpty( $output );
 	}
 
 	/**
@@ -220,7 +215,7 @@ class TestImportExport extends WP_UnitTestCase {
 
 		// Set up valid GET parameters
 		$_GET[ WPMuseum\WPM_PREFIX . 'ot_csv' ] = $this->test_kind->kind_id;
-		$_GET['wpm-objects-admin-nonce'] = wp_create_nonce( 'd78HG@YsELh2KByUgCTuDCepW' );
+		$_REQUEST['wpm-objects-admin-nonce'] = $_GET['wpm-objects-admin-nonce'] = wp_create_nonce( 'wpm_export_csv' );
 
 		// The function should die with permissions error
 		$this->expectException( 'WPDieException' );
@@ -235,7 +230,7 @@ class TestImportExport extends WP_UnitTestCase {
 	public function test_export_csv_with_invalid_kind() {
 		// Set up the GET parameters with non-existent kind ID
 		$_GET[ WPMuseum\WPM_PREFIX . 'ot_csv' ] = 99999;
-		$_GET['wpm-objects-admin-nonce'] = wp_create_nonce( 'd78HG@YsELh2KByUgCTuDCepW' );
+		$_REQUEST['wpm-objects-admin-nonce'] = $_GET['wpm-objects-admin-nonce'] = wp_create_nonce( 'wpm_export_csv' );
 
 		// The function should die with an error for invalid kind
 		$this->expectException( 'WPDieException' );
@@ -259,7 +254,7 @@ class TestImportExport extends WP_UnitTestCase {
 			$_GET[ WPMuseum\WPM_PREFIX . 'ot_csv' ] = $this->test_kind->kind_id;
 			$_GET['sort_col'] = $test['sort_col'];
 			$_GET['sort_dir'] = $test['sort_dir'];
-			$_GET['wpm-objects-admin-nonce'] = wp_create_nonce( 'd78HG@YsELh2KByUgCTuDCepW' );
+			$_REQUEST['wpm-objects-admin-nonce'] = $_GET['wpm-objects-admin-nonce'] = wp_create_nonce( 'wpm_export_csv' );
 
 			ob_start();
 			WPMuseum\export_csv();

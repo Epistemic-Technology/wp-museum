@@ -106,7 +106,7 @@ const FieldSearchElement = (props: FieldSearchElementProps) => {
 
     const { fromDate, toDate } = searchVals;
 
-    const updateDateSearch = (updateObj: { from?: string; to?: string }) => {
+    const updateDateSearch = (updateObj: { fromDate?: string; toDate?: string }) => {
       const newDateSearch = { ...searchVals, ...updateObj };
 
       updateSearch(field, JSON.stringify(newDateSearch));
@@ -119,7 +119,7 @@ const FieldSearchElement = (props: FieldSearchElementProps) => {
           <input
             type="date"
             value={fromDate || ""}
-            onChange={(event) => updateDateSearch({ from: event.target.value })}
+            onChange={(event) => updateDateSearch({ fromDate: event.target.value })}
           />
         </label>
         <label>
@@ -127,7 +127,7 @@ const FieldSearchElement = (props: FieldSearchElementProps) => {
           <input
             type="date"
             value={toDate || ""}
-            onChange={(event) => updateDateSearch({ to: event.target.value })}
+            onChange={(event) => updateDateSearch({ toDate: event.target.value })}
           />
         </label>
       </>

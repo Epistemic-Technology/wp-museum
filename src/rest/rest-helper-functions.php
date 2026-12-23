@@ -40,7 +40,7 @@ function combine_post_data( $post ) {
 		foreach ( $custom as $field_slug => $field_data ) {
 			if (
 				isset( $fields[ $field_slug ] ) &&
-				( $fields[ $field_slug ]->public || current_user_can( 'edit_posts' ) )
+				( $fields[ $field_slug ]->public || can_view_unpublished_objects() )
 			) {
 				$filtered_custom[ $field_slug ] = $field_data;
 			}
@@ -111,48 +111,16 @@ function combine_post_data( $post ) {
 }
 
 /**
- * Get data for images assoicated with a post and return as an array.
+ * Get a post the current user is allowed to read.
  *
- * @param WP_POST | int $post The post.
+ * A post that exists but can't be read gets the same 404 as one that doesn't,
+ * so the API doesn't confirm that a draft exists.
+ *
+ * @param int      $id         Supplied ID.
+ * @param string[] $post_types Post types this endpoint serves.
+ * @return \WP_Post|\WP_Error Post object if it can be read, WP_Error otherwise.
  */
-function object_image_data( $post ) {
-	if ( is_numeric( $post ) ) {
-		$post = get_post( $post );
-	}
-
-	$images      = get_object_image_attachments( $post->ID );
-	$image_sizes = get_intermediate_image_sizes();
-
-	$associated_image_data = [];
-	foreach ( $images as $image_id => $sort_order ) {
-		$image_post = get_post( $image_id );
-		$image_data = [];
-
-		$image_data['title']       = $image_post->post_title;
-		$image_data['caption']     = $image_post->post_excerpt;
-		$image_data['description'] = $image_post->post_content;
-		$image_data['alt']         = get_post_meta( $image_id, '_wp_attachment_image_alt', true );
-		$image_data['sort_order']  = $sort_order;
-
-		foreach ( $image_sizes as $size_slug ) {
-			$image_data[ $size_slug ] = wp_get_attachment_image_src( $image_id, $size_slug );
-		}
-		$image_data['full']                 = wp_get_attachment_image_src( $image_id, 'full' );
-		$associated_image_data[ $image_id ] = $image_data;
-	}
-
-	return $associated_image_data;
-}
-
-/**
- * Get the post, if the ID is valid.
- *
- * Copy-paste from @see class-wp-rest-posts-controller.php (4.7.2).
- *
- * @param int $id Supplied ID.
- * @return WP_Post|WP_Error Post object if ID is valid, WP_Error otherwise.
- */
-function get_post_for_rest( $id ) {
+function get_post_for_rest( $id, array $post_types ) {
 	$error = new \WP_Error(
 		'rest_post_invalid_id',
 		__( 'Invalid post ID.', 'wp-museum' ),
@@ -164,7 +132,7 @@ function get_post_for_rest( $id ) {
 	}
 
 	$post = get_post( (int) $id );
-	if ( empty( $post ) || empty( $post->ID ) ) {
+	if ( ! can_read_museum_post( $post, $post_types ) ) {
 		return $error;
 	}
 	return $post;

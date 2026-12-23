@@ -67,8 +67,9 @@ class ObjectPostType {
 					'edit_published_posts' => WPM_PREFIX . 'edit_published_objects',
 				],
 				'map_meta_cap'  => true,
+				'exclude_from_search' => (bool) $this->kind->exclude_from_search,
 				'template'      => [
-					[ 'core/paragraph', [ 'placeholder' => 'A general description of the object...' ] ],
+					[ 'core/paragraph', [ 'placeholder' => __( 'A general description of the object...', 'wp-museum' ) ] ],
 					[ 'wp-museum/object-meta-block' ],
 					[ 'wp-museum/object-image-attachments-block' ],
 					[ 'wp-museum/child-objects-block' ],
@@ -96,7 +97,9 @@ class ObjectPostType {
 	 * Register fields as meta fields.
 	 */
 	public function register_fields_meta() {
-		if ( current_user_can( 'edit_posts' ) ) {
+		// Core's own routes show registered meta to everyone, so fields are only
+		// registered for users who may see the non-public ones.
+		if ( can_view_unpublished_objects() ) {
 			foreach ( $this->fields as $field ) {
 				$show_in_rest = true;
 				if ( 'flag' === $field->type ) {
@@ -153,9 +156,7 @@ class ObjectPostType {
 						'description'   => $field->name,
 						'single'        => true,
 						'show_in_rest'  => $show_in_rest,
-						'auth_callback' => function () {
-							return current_user_can( 'edit_posts' );
-						},
+						'auth_callback' => __NAMESPACE__ . '\\can_edit_object_meta',
 					]
 				);
 			}
@@ -185,9 +186,7 @@ class ObjectPostType {
 						],
 					],
 				],
-				'auth_callback' => function () {
-					return current_user_can( 'edit_posts' );
-				},
+				'auth_callback' => __NAMESPACE__ . '\\can_edit_object_meta',
 			]
 		);
 
@@ -199,9 +198,7 @@ class ObjectPostType {
 				'description'   => 'Child objects',
 				'single'        => true,
 				'show_in_rest'  => true,
-				'auth_callback' => function () {
-					return current_user_can( 'edit_posts' );
-				},
+				'auth_callback' => __NAMESPACE__ . '\\can_edit_object_meta',
 			]
 		);
 
@@ -213,9 +210,7 @@ class ObjectPostType {
 				'description'   => 'Parent post',
 				'single'        => true,
 				'show_in_rest'  => true,
-				'auth_callback' => function () {
-					return current_user_can( 'edit_posts' );
-				},
+				'auth_callback' => __NAMESPACE__ . '\\can_edit_object_meta',
 			]
 		);
 	}
@@ -239,9 +234,7 @@ class ObjectPostType {
 						],
 					],
 				],
-				'auth_callback' => function () {
-					return current_user_can( 'edit_posts' );
-				},
+				'auth_callback' => __NAMESPACE__ . '\\can_edit_object_meta',
 			]
 		);
 
@@ -257,9 +250,7 @@ class ObjectPostType {
 				'description'   => 'Associated Images String',
 				'single'        => true,
 				'show_in_rest'  => true,
-				'auth_callback' => function () {
-					return current_user_can( 'edit_posts' );
-				},
+				'auth_callback' => __NAMESPACE__ . '\\can_edit_object_meta',
 			]
 		);
 

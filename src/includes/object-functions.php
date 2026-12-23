@@ -48,6 +48,59 @@ function get_object_posts( $type = null, $post_status = 'any' ) {
 }
 
 /**
+ * Whether the current user may see unpublished objects and non-public fields.
+ *
+ * Tied to the museum capabilities rather than core's `edit_posts`, which
+ * contributors hold even though they have no access to museum objects.
+ */
+function can_view_unpublished_objects(): bool {
+	return current_user_can( WPM_PREFIX . 'edit_others_objects' );
+}
+
+/**
+ * Meta `auth_callback`: whoever may edit an object may edit its fields.
+ *
+ * @param bool   $allowed  Unused.
+ * @param string $meta_key Unused.
+ * @param int    $post_id  The object.
+ */
+function can_edit_object_meta( $allowed, $meta_key, $post_id ): bool {
+	return current_user_can( 'edit_post', $post_id );
+}
+
+/**
+ * Post statuses of museum objects that the current user may list.
+ *
+ * @return string|string[] A value for WP_Query's `post_status`.
+ */
+function viewable_object_statuses() {
+	if ( ! can_view_unpublished_objects() ) {
+		return 'publish';
+	}
+	if ( current_user_can( WPM_PREFIX . 'read_private_objects' ) ) {
+		return 'any';
+	}
+	return [ 'publish', 'future', 'draft', 'pending' ];
+}
+
+/**
+ * Whether the current user may read a museum post.
+ *
+ * @param \WP_Post|int|null $post       The post or its ID.
+ * @param string[]          $post_types Post types the caller is willing to show.
+ */
+function can_read_museum_post( $post, array $post_types ): bool {
+	$post = $post ? get_post( $post ) : null;
+	if ( ! $post || ! in_array( $post->post_type, $post_types, true ) ) {
+		return false;
+	}
+	if ( 'publish' === $post->post_status && '' === $post->post_password ) {
+		return true;
+	}
+	return current_user_can( 'publish' === $post->post_status ? 'edit_post' : 'read_post', $post->ID );
+}
+
+/**
  * Finds custom post object for a WordPress custom post type name.
  *
  * @param string $type_name The WordPress custom post type name.
@@ -146,30 +199,6 @@ function get_post_descendants( $post_id, $post_status = 'publish' ) {
 }
 
 /**
- * Returns the id of an object's thumbnail.
- *
- * @param integer $post_id ID of the current post.
- * @return integer the ID of the thumbnail or the first image.
- */
-function object_thumbnail_id( $post_id ) {
-	if ( has_post_thumbnail( $post_id ) ) {
-		$attach_id = get_post_thumbnail_id( $post_id );
-	} else {
-		$attachments = get_attached_media( 'image', $post_id );
-		if ( $attachments ) {
-			$attachment = reset( $attachments );
-			$attach_id  = $attachment->ID;
-		}
-	}
-
-	if ( isset( $attach_id ) ) {
-		return $attach_id;
-	} else {
-		return false;
-	}
-}
-
-/**
  * Returns an object post from cat_id.
  *
  * @param ObjectKind / int $kind    Kind or kind id corresponding to the object.
@@ -203,63 +232,6 @@ function get_object_post_from_id( $kind, $cat_id, $post_status = 'any' ) {
 }
 
 /**
- * Returns an object post from id.
- *
- * @param string $id          The post's id field.
- * @param string $post_status The post's status.
- *
- * @return WP_Post|null A WordPress post matching that id, or null.
- */
-function get_any_object_post_from_id(
-	string $id,
-	string $post_status = 'any'
-): ?\WP_Post {
-	$kinds = get_mobject_kinds();
-	foreach ( $kinds as $kind ) {
-		$id_field = get_mobject_field( $kind->kind_id, $kind->cat_field_id );
-		$args     = [
-			'post_type'   => $kind->type_name,
-			'post_status' => $post_status,
-			'meta_key'    => $id_field->slug,
-			'meta_value'  => $id,
-		];
-		$posts    = get_posts( $args );
-		if ( 1 === count( $posts ) ) {
-			return $posts[0];
-		}
-	}
-	return null;
-}
-
-/**
- * Builds a meta query for a kind from a REST request.
- *
- * @param int    $kind_id Kind id corresponding to the object.
- * @param Object $request  A REST request object.
- *
- * @return Array Meta query that can be added to a WordPress query in the meta_query field.
- */
-function build_meta( $kind_id, $request ) {
-	$mobject_fields = get_mobject_fields( $kind_id );
-	$meta_query     = [ 'relation' => 'AND' ];
-	foreach ( $mobject_fields as $field ) {
-		$field_query = $request->get_param( $field->slug );
-		if ( ! empty( $field_query ) && $field->public ) {
-			$meta_query[] = [
-				'key'     => $field->slug,
-				'value'   => $field_query,
-				'compare' => 'LIKE',
-			];
-		}
-	}
-	if ( count( $meta_query ) > 1 ) {
-		return $meta_query;
-	} else {
-		return [];
-	}
-}
-
-/**
  * Gets thumbnail for object if there is one, or first image if not.
  *
  * @param int $post_id WordPress post_id of object.
@@ -275,7 +247,8 @@ function get_object_thumbnail( int $post_id ): array {
 		$img_data = [];
 	}
 
-	return $img_data;
+	// The attachment may have been deleted from the media library.
+	return $img_data ? $img_data : [];
 }
 
 /**
@@ -338,10 +311,12 @@ function get_object_thumbnail_id( int $post_id ): int|false {
  * intended to support REST requests and should only be used in that context.
  */
 function add_object_meta_query_filter( $search_terms, $kind ): ?callable {
-	if ( current_user_can( 'edit_posts' ) ) {
-		$public_fields_only = false;
-	} else {
-		$public_fields_only = true;
+	$public_fields_only = ! can_view_unpublished_objects();
+	$searchable_slugs   = [];
+	foreach ( is_array( $kind ) ? $kind : [ $kind ] as $single_kind ) {
+		foreach ( get_mobject_fields( $single_kind->kind_id, $public_fields_only ) as $field ) {
+			$searchable_slugs[] = $field->slug;
+		}
 	}
 
 	// (1) Does any of the object's field values match the search text? These
@@ -352,24 +327,10 @@ function add_object_meta_query_filter( $search_terms, $kind ): ?callable {
 		empty( $search_terms['onlyTitle'] ) &&
 		! empty( $search_terms['searchText'] )
 	) {
-		if ( is_array( $kind ) ) {
-			$mobject_fields = [];
-			foreach ( $kind as $single_kind ) {
-				$mobject_fields = array_merge(
-					$mobject_fields,
-					get_mobject_fields(
-						$single_kind->kind_id,
-						$public_fields_only
-					)
-				);
-			}
-		} else {
-			$mobject_fields = get_mobject_fields( $kind->kind_id );
-		}
 		$field_clauses = [];
-		foreach ( $mobject_fields as $field ) {
+		foreach ( array_unique( $searchable_slugs ) as $slug ) {
 			$field_clauses[] = meta_value_exists_sql(
-				$field->slug,
+				$slug,
 				$search_terms['searchText'],
 				'LIKE'
 			);
@@ -382,13 +343,34 @@ function add_object_meta_query_filter( $search_terms, $kind ): ?callable {
 	// (2) Flags that must be set and (3) per-field filters. Unlike (1) these
 	// narrow the result set, so they are AND'd on.
 	$meta_filter_clauses = [];
-	if ( ! empty( $search_terms['selectedFlags'] ) ) {
+	// Only fields the visitor may see can be searched: anything else would let
+	// them guess at private values, or at unrelated post meta.
+	if ( ! empty( $search_terms['selectedFlags'] ) && is_array( $search_terms['selectedFlags'] ) ) {
 		foreach ( $search_terms['selectedFlags'] as $set_flag ) {
+			if ( ! in_array( $set_flag, $searchable_slugs, true ) ) {
+				$meta_filter_clauses[] = '1 = 0';
+				continue;
+			}
 			$meta_filter_clauses[] = meta_value_exists_sql( $set_flag, '1', '=' );
 		}
 	}
-	if ( ! empty( $search_terms['searchFields'] ) ) {
+	if ( ! empty( $search_terms['searchFields'] ) && is_array( $search_terms['searchFields'] ) ) {
 		foreach ( $search_terms['searchFields'] as $search_field ) {
+			if ( ! isset( $search_field['field'], $search_field['search'] ) || '' === $search_field['search'] ) {
+				continue; // A row the visitor hasn't filled in.
+			}
+			if (
+				! is_string( $search_field['search'] ) ||
+				! in_array( $search_field['field'], $searchable_slugs, true )
+			) {
+				$meta_filter_clauses[] = '1 = 0';
+				continue;
+			}
+			$date_range = json_decode( $search_field['search'], true );
+			if ( is_array( $date_range ) ) {
+				$meta_filter_clauses[] = meta_date_range_sql( $search_field['field'], $date_range );
+				continue;
+			}
 			$meta_filter_clauses[] = meta_value_exists_sql(
 				$search_field['field'],
 				$search_field['search'],
@@ -472,20 +454,10 @@ function prepare_object_search( array $params, array $kinds ): array {
 		$per_page = DEFAULT_NUMBERPOSTS;
 	}
 
-	if ( current_user_can( 'edit_posts' ) ) {
-		$post_status        = 'any';
-		$public_fields_only = false;
-	} else {
-		$post_status        = 'publish';
-		$public_fields_only = true;
-	}
-	$requested_status = sanitize_text_field( (string) ( $params['status'] ?? '' ) );
-	if ( $requested_status ) {
-		if ( 'any' === $requested_status && current_user_can( 'edit_posts' ) ) {
-			$post_status = 'any';
-		} elseif ( 'publish' === $requested_status ) {
-			$post_status = 'publish';
-		}
+	$post_status        = viewable_object_statuses();
+	$public_fields_only = ! can_view_unpublished_objects();
+	if ( 'publish' === ( $params['status'] ?? '' ) ) {
+		$post_status = 'publish';
 	}
 
 	$only_title = ! empty( $params['onlyTitle'] );
@@ -509,7 +481,8 @@ function prepare_object_search( array $params, array $kinds ): array {
 		}
 		$meta_query = [ 'relation' => 'AND' ];
 		foreach ( $kinds_field_slugs as $slug ) {
-			$field_query = sanitize_text_field( (string) ( $params[ $slug ] ?? '' ) );
+			$field_query = $params[ $slug ] ?? '';
+			$field_query = is_scalar( $field_query ) ? sanitize_text_field( (string) $field_query ) : '';
 			if ( substr( $field_query, 0, 1 ) === '~' ) {
 				$comparator  = 'LIKE';
 				$field_query = substr( $field_query, 1 );
@@ -547,7 +520,7 @@ function prepare_object_search( array $params, array $kinds ): array {
 	}
 	if ( $only_title ) {
 		$query_args['search_columns']   = [ 'post_title' ];
-		$query_args['suppress_filters'] = true;
+		$query_args['wpm_only_title']   = true; // Leave catalogue IDs out of it.
 	}
 	$title_query = sanitize_text_field( (string) ( $params['post_title'] ?? '' ) );
 	if ( ! empty( $title_query ) ) {
@@ -572,7 +545,7 @@ function prepare_object_search( array $params, array $kinds ): array {
 			if ( ! $term_id ) {
 				continue;
 			}
-			if ( get_post_meta( $collection_id, 'include_sub_collections', true ) ) {
+			if ( get_post_meta( $collection_id, 'wpm_include_sub_collections', true ) ) {
 				$include_children_terms[] = intval( $term_id );
 			} else {
 				$regular_terms[] = intval( $term_id );
@@ -616,6 +589,41 @@ function prepare_object_search( array $params, array $kinds ): array {
 		'args'         => $query_args,
 		'where_filter' => $where_filter,
 	];
+}
+
+/**
+ * SQL condition for an object having a date field within a range.
+ *
+ * Date fields are stored as YYYY-MM-DD, which sorts as text.
+ *
+ * @param string $meta_key   Slug of the field.
+ * @param array  $date_range Optional `fromDate` and `toDate`, both inclusive.
+ * @return string SQL that is always true if neither date is given.
+ */
+function meta_date_range_sql( $meta_key, array $date_range ) {
+	global $wpdb;
+
+	$conditions = '';
+	foreach ( [
+		'fromDate' => '>=',
+		'toDate'   => '<=',
+	] as $bound => $operator ) {
+		$date = $date_range[ $bound ] ?? '';
+		if ( is_string( $date ) && preg_match( '/^\d{4}-\d{2}-\d{2}$/', $date ) ) {
+			$conditions .= $wpdb->prepare( " AND wpm_match.meta_value {$operator} %s", $date ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		}
+	}
+	if ( '' === $conditions ) {
+		return '1 = 1';
+	}
+
+	return $wpdb->prepare(
+		"EXISTS ( SELECT 1 FROM {$wpdb->postmeta} AS wpm_match
+			WHERE wpm_match.post_id = {$wpdb->posts}.ID
+			AND wpm_match.meta_value <> ''
+			AND wpm_match.meta_key = %s",
+		$meta_key
+	) . $conditions . ' )';
 }
 
 /**
@@ -673,10 +681,17 @@ function add_object_results_to_main_search_query(
 	array $posts,
 	\WP_Query $query
 ): array {
-	if ( ! is_main_query() || ! is_search() ) {
+	// Only the public site search. Admin list tables and searches limited to
+	// one post type (eg. a shop's product search) are left alone.
+	if ( is_admin() || ! $query->is_main_query() || ! $query->is_search() ) {
 		return $posts;
 	}
-	if ( ! isset( $query->query['s'] ) ) {
+	if ( empty( $query->query['s'] ) || ! is_string( $query->query['s'] ) || ! empty( $query->query['post_type'] ) ) {
+		return $posts;
+	}
+	// Results are appended once, after the site's own first page.
+	$kinds = array_filter( get_mobject_kinds(), fn( $kind ) => ! $kind->exclude_from_search );
+	if ( $query->is_paged() || ! $kinds ) {
 		return $posts;
 	}
 	// Prevent infinite recursion
@@ -690,19 +705,23 @@ function add_object_results_to_main_search_query(
 			}
 		}
 	}
-	add_object_meta_query_filter(
+	$where_filter = add_object_meta_query_filter(
 		[ 'searchText' => $query->query['s'] ],
-		get_mobject_kinds()
+		$kinds
 	);
-	$new_posts = get_posts(
+	$new_posts    = get_posts(
 		[
-			'post_type'        => get_object_type_names(),
+			'post_type'        => array_values( wp_list_pluck( $kinds, 'type_name' ) ),
 			's'                => $query->query['s'],
 			'suppress_filters' => false,
 		]
 	);
+	if ( $where_filter ) {
+		remove_filter( 'posts_where', $where_filter, 10 );
+	}
+	$found_ids = wp_list_pluck( $posts, 'ID' );
 	foreach ( $new_posts as $new_post ) {
-		if ( ! in_array( $new_post, $posts ) ) {
+		if ( ! in_array( $new_post->ID, $found_ids, true ) ) {
 			$posts[] = $new_post;
 		}
 	}
@@ -897,7 +916,7 @@ function wpm_sort_by_field(
 function extend_object_search_to_cat_fields( $search, $wp_query ) {
 	global $wpdb;
 
-	if ( empty( $search ) ) {
+	if ( empty( $search ) || $wp_query->get( 'wpm_only_title' ) ) {
 		return $search;
 	}
 	$search_term = $wp_query->get( 's' );
@@ -925,7 +944,7 @@ function extend_object_search_to_cat_fields( $search, $wp_query ) {
 			continue;
 		}
 		$cat_field = get_mobject_field( $kind->kind_id, $kind->cat_field_id );
-		if ( $cat_field && ! empty( $cat_field->slug ) ) {
+		if ( $cat_field && ! empty( $cat_field->slug ) && ( $cat_field->public || can_view_unpublished_objects() ) ) {
 			$cat_slugs[ $cat_field->slug ] = true;
 		}
 	}

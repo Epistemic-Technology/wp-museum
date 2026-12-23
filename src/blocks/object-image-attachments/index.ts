@@ -16,7 +16,7 @@ import { museum } from '../../icons';
 
 
 registerMuseumBlock( 'wp-museum/object-image-attachments-block', {
-	title : __( 'Object Image Attachments' ),
+	title : __( 'Object Image Attachments', 'wp-museum' ),
 	icon : museum,
 	category : 'wp-museum',
 	edit : edit,

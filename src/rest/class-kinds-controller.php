@@ -145,7 +145,7 @@ class Kinds_Controller extends \WP_REST_Controller {
 		}
 
 		foreach ( $kinds as $kind ) {
-			if ( current_user_can( 'edit_posts' ) ) {
+			if ( can_view_unpublished_objects() ) {
 				$response_item = $this->prepare_item_for_response(
 					$kind->to_rest_array(),
 					$request
@@ -180,7 +180,7 @@ class Kinds_Controller extends \WP_REST_Controller {
 			);
 		}
 
-		if ( current_user_can( 'edit_posts' ) ) {
+		if ( can_view_unpublished_objects() ) {
 			$response_item = $this->prepare_item_for_response(
 				$kind->to_rest_array(),
 				$request

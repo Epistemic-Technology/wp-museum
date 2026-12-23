@@ -125,7 +125,7 @@ function enqueue_components() {
 	wp_enqueue_style(
 		WPM_PREFIX . 'component-styles',
 		WPM_BUILD_URL . 'style-components.css',
-		[ 'wp-components' ],
+		is_admin() ? [ 'wp-components' ] : [],
 		filemtime( WPM_BUILD_DIR . 'style-components.css' )
 	);
 }
@@ -219,7 +219,8 @@ function add_museum_block_category( $categories ) {
  * @return array                  The filtered array of allowed blocks.
  */
 function filter_exclusive_blocks( $allowed_blocks, $editor_context ) {
-	if ( ! $editor_context->post ) {
+	// Another plugin may already have disallowed every block (false).
+	if ( empty( $editor_context->post ) || ! $allowed_blocks ) {
 		return $allowed_blocks;
 	}
 

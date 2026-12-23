@@ -28,14 +28,12 @@ const KindSettings = memo(
       kind_id: kindId,
       cat_field_id: catFieldId,
       description,
-      categorized,
       exclude_from_search: excludeFromSearch,
       label,
       label_plural: labelPlural,
       must_featured_image: mustFeaturedImage,
       must_gallery: mustGallery,
       parent_kind_id: parentKindId,
-      strict_checking: strictChecking,
       cat_id_auto_generate: catIdAutoGenerate,
       cat_id_prefix: catIdPrefix,
       cat_id_pad_length: catIdPadLength,
@@ -168,30 +166,6 @@ const KindSettings = memo(
         ) : null}
 
         <div className="kind-options">
-          <label className="kind-strict-checking-field">
-            <input
-              type="checkbox"
-              name="kind-strict-checking"
-              className="kind-strict-checking-checkbox"
-              checked={!!strictChecking}
-              onChange={onFieldChange("strict_checking")}
-              disabled={disabled}
-            />
-            Strictly enforce requirements
-          </label>
-
-          <label className="kind-categorized-field">
-            <input
-              type="checkbox"
-              name="kind-categorized"
-              className="kind-categorized-checkbox"
-              checked={!!categorized}
-              onChange={onFieldChange("categorized")}
-              disabled={disabled}
-            />
-            Must be categorized
-          </label>
-
           <label className="kind-must-featured-image-field">
             <input
               type="checkbox"
@@ -225,7 +199,7 @@ const KindSettings = memo(
               onChange={onFieldChange("exclude_from_search")}
               disabled={disabled}
             />
-            Exclude from search
+            Exclude from the site search (museum search blocks still find it)
           </label>
         </div>
       </div>

@@ -27,7 +27,7 @@ class Associated_Collection_Widget extends \WP_Widget {
 	public function __construct() {
 		parent::__construct(
 			WPM_PREFIX . 'associated_collection_widget',
-			'Associated Collection Widget',
+			__( 'Associated Collection Widget', 'wp-museum' ),
 			[ 'description' => __( 'Widget for displaying collections associated with an object in the sidebar.', 'wp-museum' ) ]
 		);
 	}
@@ -44,7 +44,7 @@ class Associated_Collection_Widget extends \WP_Widget {
 		$current_post = get_queried_object();
 
 		// Widget is only applicable to musuem objects, so just return if not.
-		if ( ! $current_post || ! in_array( $current_post->post_type, get_object_type_names(), true ) ) {
+		if ( ! $current_post instanceof \WP_Post || ! in_array( $current_post->post_type, get_object_type_names(), true ) ) {
 			return;
 		}
 
@@ -58,41 +58,40 @@ class Associated_Collection_Widget extends \WP_Widget {
 
 		foreach ( $collections as $collection ) {
 			$featured_image = false;
-			if ( $instance['show-feature-image'] ) {
+			if ( ! empty( $instance['show-feature-image'] ) ) {
 				$featured_image = get_collection_featured_image( $collection->ID );
 			}
 			$description = false;
-			if ( $instance['show-description'] ) {
+			if ( ! empty( $instance['show-description'] ) ) {
 				$description = get_the_excerpt( $collection );
 			}
 			$title = $collection->post_title;
 			$link  = get_permalink( $collection );
-			//phpcs:disable
-			ob_start();
+						ob_start();
 			?>
 				<div class='wpm-associated-collection'>
 					<?php
 					if ( $featured_image ) {
 						?>
-						<a href='<?= $link ?>'>
+						<a href='<?php echo esc_url( $link ); ?>'>
 							<img
-								class='wpm-associated-collection-imgage' 
-								src='<?= $featured_image[0] ?>' 
-								alt='<?= esc_attr( $title ) ?>'
+								class='wpm-associated-collection-image' 
+								src='<?php echo esc_url( $featured_image[0] ); ?>' 
+								alt='<?php echo esc_attr( $title ); ?>'
 							/>
 						</a>
 						<?php
 					}
 					?>
-					<a href='<?= $link ?>'>
-						<h4><?= $title ?></h4>
+					<a href='<?php echo esc_url( $link ); ?>'>
+						<h4><?php echo esc_html( $title ); ?></h4>
 					</a>
 					<?php
 					if ( $description ) {
 						?>
 						<div class='wpm-associated-collection-excerpt'>
-							<a href='<?= $link ?>'>
-								<?= $description ?>
+							<a href='<?php echo esc_url( $link ); ?>'>
+								<?php echo wp_kses_post( $description ); ?>
 							</a>
 						</div>
 						<?php
@@ -100,13 +99,12 @@ class Associated_Collection_Widget extends \WP_Widget {
 					?>
 				</div>
 			<?php
-			//phpcs:enable
-			$collection_boxes[] = ob_get_clean();
+						$collection_boxes[] = ob_get_clean();
 		}
 		echo wp_kses_post( $args['before_widget'] );
 		if ( $widget_title ) {
 			?>
-			<h3 class='widget_title'><?php echo esc_attr( $widget_title ); ?></h3>
+			<h3 class='widget_title'><?php echo esc_html( $widget_title ); ?></h3>
 			<?php
 		}
 		foreach ( $collection_boxes as $box ) {
@@ -138,49 +136,47 @@ class Associated_Collection_Widget extends \WP_Widget {
 		} else {
 			$show_description = false;
 		}
-		//phpcs:disable
 		?>
 		<p>
 			<p>
-				<label for="<?= $this->get_field_id('widget-title') ?>">
-					<?php _e( 'Title:' ) ?>
+				<label for="<?php echo esc_attr( $this->get_field_id( 'widget-title' ) ); ?>">
+					<?php esc_html_e( 'Title:', 'wp-museum' ); ?>
 				</label>
 				<input 
 					type='text'
 					class='widefat' 
-					id='<?= $this->get_field_id('widget-title') ?>' 
-					name='<?= $this->get_field_name('widget-title') ?>' 
-					value='<?= esc_attr( $widget_title ) ?>' 
+					id='<?php echo esc_attr( $this->get_field_id( 'widget-title' ) ); ?>' 
+					name='<?php echo esc_attr( $this->get_field_name( 'widget-title' ) ); ?>' 
+					value='<?php echo esc_attr( $widget_title ); ?>' 
 				/>
 			</p>
 			<p>
 				<input
 					type='checkbox' 
 					class='checkbox' 
-					<?php checked( $show_feature_image, true ) ?> 
-					id='<?= $this->get_field_id('show-feature-image') ?>' 
-					name='<?= $this->get_field_name('show-feature-image') ?>' 
+					<?php checked( $show_feature_image, true ); ?> 
+					id='<?php echo esc_attr( $this->get_field_id( 'show-feature-image' ) ); ?>' 
+					name='<?php echo esc_attr( $this->get_field_name( 'show-feature-image' ) ); ?>' 
 				/>
-				<label for="<?= $this->get_field_id('show-feature-image') ?>">
-					<?php _e( 'Show featured image for each associated collection.' ) ?>
+				<label for="<?php echo esc_attr( $this->get_field_id( 'show-feature-image' ) ); ?>">
+					<?php esc_html_e( 'Show featured image for each associated collection.', 'wp-museum' ); ?>
 				</label>
 			</p>
 			<p>
 				<input
 					type='checkbox' 
 					class='checkbox' 
-					<?php checked( $show_description, true ) ?> 
-					id='<?= $this->get_field_id('show-description') ?>' 
-					name='<?= $this->get_field_name('show-description') ?>' 
+					<?php checked( $show_description, true ); ?> 
+					id='<?php echo esc_attr( $this->get_field_id( 'show-description' ) ); ?>' 
+					name='<?php echo esc_attr( $this->get_field_name( 'show-description' ) ); ?>' 
 				/>
-				<label for="<?= $this->get_field_id('show-description') ?>">
-					<?php _e( 'Show description for each associated collection.' ) ?>
+				<label for="<?php echo esc_attr( $this->get_field_id( 'show-description' ) ); ?>">
+					<?php esc_html_e( 'Show description for each associated collection.', 'wp-museum' ); ?>
 				</label>
 			</p>
 
 		</p>
 		<?php
-		//phpcs:enable
 	}
 
 	/**
@@ -195,9 +191,9 @@ class Associated_Collection_Widget extends \WP_Widget {
 	 */
 	public function update( $new_instance, $old_instance ) {
 		$instance                       = [];
-		$instance['widget-title']       = esc_attr( $new_instance['widget-title'] );
-		$instance['show-feature-image'] = 'on' === $new_instance['show-feature-image'];
-		$instance['show-description']   = 'on' === $new_instance['show-description'];
+		$instance['widget-title']       = sanitize_text_field( $new_instance['widget-title'] ?? '' );
+		$instance['show-feature-image'] = 'on' === ( $new_instance['show-feature-image'] ?? '' );
+		$instance['show-description']   = 'on' === ( $new_instance['show-description'] ?? '' );
 		return $instance;
 	}
 }

@@ -135,15 +135,23 @@ class Remote_Client_Controller extends \WP_REST_Controller {
 		if ( ! origin_authorized() ) {
 			return new \WP_Error(
 				'origin-blocked',
-				'Remote site has been blocked from connecting.',
+				__( 'Remote site has been blocked from connecting.', 'wp-museum' ),
 				[ 'status' => 403 ]
 			);
 		}
-		$remote_client = RemoteClient::from_rest( $request->get_json_params() );
+		// Anyone can call this route, so take only what a site may say about
+		// itself. In particular `client_id` and `blocked` come from our record.
+		$params        = (array) $request->get_json_params();
+		$remote_client = RemoteClient::from_rest(
+			[
+				'uuid'  => is_string( $params['uuid'] ?? null ) ? sanitize_text_field( $params['uuid'] ) : '',
+				'title' => is_string( $params['title'] ?? null ) ? sanitize_text_field( $params['title'] ) : '',
+			]
+		);
 		if ( $remote_client->blocked ) {
-			return new WP_Error(
+			return new \WP_Error(
 				'remote-blocked',
-				'Remote site has been blocked from connecting.',
+				__( 'Remote site has been blocked from connecting.', 'wp-museum' ),
 				[ 'status' => 403 ]
 			);
 		}
@@ -151,24 +159,24 @@ class Remote_Client_Controller extends \WP_REST_Controller {
 			$remote_client->blocked = false;
 		}
 		if ( empty( $remote_client->uuid ) || ! $remote_client->uuid_is_valid() ) {
-			return new WP_Error(
+			return new \WP_Error(
 				'invalid-uuid',
-				'Missing or invalid uuid in registration data.',
+				__( 'Missing or invalid uuid in registration data.', 'wp-museum' ),
 				[ 'status' => 400 ]
 			);
 		}
 		if ( empty( $remote_client->registration_time ) ) {
 			$remote_client->registration_time = current_time( 'mysql' );
 		}
-		$remote_client->url = $request->get_headers()['origin'][0];
+		$remote_client->url = esc_url_raw( (string) $request->get_header( 'origin' ) );
 		if ( $remote_client->save_to_db() !== false ) {
 			$site_data_controller = new Site_Data_Controller();
 			$response             = $site_data_controller->get_item( $request );
 			return $response;
 		}
-		return new WP_Error(
+		return new \WP_Error(
 			'database-error',
-			'Error registering remote site.',
+			__( 'Error registering remote site.', 'wp-museum' ),
 			[ 'status' => 500 ]
 		);
 	}

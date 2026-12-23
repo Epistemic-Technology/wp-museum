@@ -17,6 +17,11 @@ $fontSize         = $attributes['fontSize'] ?? 1;
 $displayObjects   = $attributes['displayObjects'] ?? true;
 $linkToObjects    = $attributes['linkToObjects'] ?? true;
 
+// Only collections, and only ones this visitor may read: the ID comes from the
+// block's attributes and could be anything.
+if ( ! can_read_museum_post( $collectionID, [ WPM_PREFIX . 'collection' ] ) ) {
+	return;
+}
 $collection_post = get_post( $collectionID );
 $title           = $collection_post->post_title;
 
@@ -53,8 +58,6 @@ $collection_object_data = array_filter(
 );
 $collection_object_data = array_slice( $collection_object_data, 0, $numObjects );
 
-$percent_width = round( 1 / $columns * 100 );
-
 $title_tag    = tag_escape( $titleTag );
 $img_align    = sanitize_html_class( $imgAlignment );
 $font_size_em = (float) $fontSize;
@@ -64,7 +67,7 @@ $col_count    = max( 1, (int) $columns );
 	<div class="collection-block-upper-content img-<?php echo esc_attr( $img_align ); ?>">
 		<?php if ( $displayThumbnail && ! is_null( $thumbnailURL ) ) : ?>
 			<div class="thumbnail-wrapper">
-				<img src="<?php echo esc_url( $thumbnailURL ); ?>" alt="<?php echo esc_attr( isset( $collection ) ? $collection->post_title : '' ); ?>"/>
+				<img src="<?php echo esc_url( $thumbnailURL ); ?>" alt="<?php echo esc_attr( $title ); ?>"/>
 			</div>
 		<?php endif; ?>
 		<div class="collection-info">

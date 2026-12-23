@@ -78,8 +78,12 @@ function get_object_collection_terms( $post_id ) {
 function object_collection_terms_string( $post_id, $separator = '' ) {
 	$terms         = get_object_collection_terms( $post_id );
 	$return_string = '';
+	$hidden_terms  = unpublished_collection_term_ids();
 
 	foreach ( $terms as $term ) {
+		if ( in_array( $term->term_id, $hidden_terms, true ) ) {
+			continue;
+		}
 		if ( '' !== $return_string ) {
 			$return_string .= $separator;
 		}
@@ -124,3 +128,63 @@ function get_collection_term_objects( $term_id, $post_status = 'publish', $inclu
 	$query = new \WP_Query( $args );
 	return $query->posts;
 }
+
+/**
+ * Terms belonging to collections that have not been published.
+ *
+ * Every collection has a matching term from its first save, so that objects can
+ * be added while it is still a draft. The taxonomy is public, though, and the
+ * name of an unpublished collection shouldn't be.
+ *
+ * @return int[] Term IDs.
+ */
+function unpublished_collection_term_ids(): array {
+	global $wpdb;
+	return array_map(
+		'intval',
+		$wpdb->get_col(
+			$wpdb->prepare(
+				"SELECT pm.meta_value FROM {$wpdb->postmeta} pm
+				INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id
+				WHERE pm.meta_key = %s AND p.post_type = %s AND p.post_status <> 'publish'",
+				WPM_PREFIX . 'collection_term_id',
+				WPM_PREFIX . 'collection'
+			)
+		)
+	);
+}
+
+/**
+ * Leave unpublished collections out of anonymous REST requests for terms.
+ *
+ * @param array $args Arguments for get_terms().
+ * @return array Filtered arguments.
+ */
+function hide_unpublished_collection_terms( $args ) {
+	if ( ! current_user_can( WPM_PREFIX . 'edit_objects' ) ) {
+		$args['exclude'] = array_merge(
+			wp_parse_id_list( $args['exclude'] ?? [] ),
+			unpublished_collection_term_ids()
+		);
+	}
+	return $args;
+}
+add_filter( 'rest_' . WPM_PREFIX . 'collection_tax_query', __NAMESPACE__ . '\hide_unpublished_collection_terms' );
+
+/**
+ * Refuse anonymous REST requests for a single unpublished collection's term.
+ *
+ * @param \WP_REST_Response $response The response.
+ * @param \WP_Term          $term     The term.
+ * @return \WP_REST_Response|\WP_Error
+ */
+function hide_unpublished_collection_term( $response, $term ) {
+	if (
+		! current_user_can( WPM_PREFIX . 'edit_objects' ) &&
+		in_array( $term->term_id, unpublished_collection_term_ids(), true )
+	) {
+		return new \WP_Error( 'rest_term_invalid', __( 'Term does not exist.', 'wp-museum' ), [ 'status' => 404 ] );
+	}
+	return $response;
+}
+add_filter( 'rest_prepare_' . WPM_PREFIX . 'collection_tax', __NAMESPACE__ . '\hide_unpublished_collection_term', 10, 2 );

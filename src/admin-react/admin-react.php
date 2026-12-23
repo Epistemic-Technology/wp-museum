@@ -20,7 +20,6 @@ function enqueue_admin_react( $hook_suffix ) {
 	}
 
 	$asset_file = include WPM_BUILD_DIR . 'admin-react.asset.php';
-	$pu         = WPM_BUILD_URL . 'admin-react.js';
 	wp_enqueue_script(
 		WPM_PREFIX . 'admin-react',
 		WPM_BUILD_URL . 'admin-react.js',
@@ -29,13 +28,15 @@ function enqueue_admin_react( $hook_suffix ) {
 		true
 	);
 
+	wp_set_script_translations( WPM_PREFIX . 'admin-react', 'wp-museum' );
+
 	wp_localize_script(
 		WPM_PREFIX . 'admin-react',
 		'wpmAdminData',
 		array(
-			'csvExportNonce' => wp_create_nonce( 'd78HG@YsELh2KByUgCTuDCepW' ),
+			'csvExportNonce' => wp_create_nonce( 'wpm_export_csv' ),
 			'ajaxUrl'        => admin_url( 'admin-ajax.php' ),
-			'pluginVersion'  => WPM_PLUGIN_VERSION,
+			'pluginVersion'  => PLUGIN_VERSION,
 			'wpVersion'      => get_bloginfo( 'version' ),
 			'phpVersion'     => phpversion(),
 			'phpMemoryLimit' => ini_get( 'memory_limit' ),
@@ -56,8 +57,8 @@ function enqueue_admin_react( $hook_suffix ) {
  */
 function create_admin_react_pages() {
 	add_menu_page(
-		'Museum Administration',
-		'Museum Administration',
+		__( 'Museum Administration', 'wp-museum' ),
+		__( 'Museum Administration', 'wp-museum' ),
 		'manage_options',
 		'wpm-react-admin',
 		__NAMESPACE__ . '\react_admin_dashboard',
@@ -67,8 +68,8 @@ function create_admin_react_pages() {
 
 	add_submenu_page(
 		'wpm-react-admin',
-		'Dashboard',
-		'Dashboard',
+		__( 'Dashboard', 'wp-museum' ),
+		__( 'Dashboard', 'wp-museum' ),
 		'manage_options',
 		'wpm-react-admin',
 		__NAMESPACE__ . '\react_admin_dashboard'
@@ -76,8 +77,8 @@ function create_admin_react_pages() {
 
 	add_submenu_page(
 		'wpm-react-admin',
-		'General',
-		'General',
+		__( 'General', 'wp-museum' ),
+		__( 'General', 'wp-museum' ),
 		'manage_options',
 		'wpm-react-admin-general',
 		__NAMESPACE__ . '\react_admin_general'
@@ -85,8 +86,8 @@ function create_admin_react_pages() {
 
 	add_submenu_page(
 		'wpm-react-admin',
-		'Objects',
-		'Objects',
+		__( 'Objects', 'wp-museum' ),
+		__( 'Objects', 'wp-museum' ),
 		'manage_options',
 		'wpm-react-admin-objects',
 		__NAMESPACE__ . '\react_admin_objects'
@@ -94,8 +95,8 @@ function create_admin_react_pages() {
 
 	add_submenu_page(
 		'wpm-react-admin',
-		'Museum Remote',
-		'Museum Remote',
+		__( 'Remote Access', 'wp-museum' ),
+		__( 'Remote Access', 'wp-museum' ),
 		'manage_options',
 		'wpm-react-admin-museum-remote',
 		__NAMESPACE__ . '\react_admin_remote'
@@ -103,8 +104,8 @@ function create_admin_react_pages() {
 
 	add_submenu_page(
 		'wpm-react-admin',
-		'OAI-PMH',
-		'OAI-PMH',
+		__( 'OAI-PMH', 'wp-museum' ),
+		__( 'OAI-PMH', 'wp-museum' ),
 		'manage_options',
 		'wpm-react-admin-oai-pmh',
 		__NAMESPACE__ . '\react_admin_omi_pmh'

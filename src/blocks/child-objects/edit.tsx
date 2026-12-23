@@ -13,6 +13,8 @@ import {
 	synchronizeBlocksWithTemplate
 } from '@wordpress/blocks';
 
+import { useBlockProps } from '@wordpress/block-editor';
+
 import apiFetch from '@wordpress/api-fetch';
 import ChildKind from './child-kind';
 
@@ -160,7 +162,7 @@ const ChildObjectsEdit = ( props: ChildObjectsEditProps ) => {
 		apiFetch( {
 			path    :  `${wordpressRestPath}/${kind.type_name}/${child.ID}`,
 			method  : 'DELETE'
-		} ).then( result => console.log(result) );
+		} );
 	}
 
 	const updateChildObject = ( child: ChildObjectRecord, kind: ObjectKindChild, data: { title: string } ) => {
@@ -168,7 +170,7 @@ const ChildObjectsEdit = ( props: ChildObjectsEditProps ) => {
 			path   : `${wordpressRestPath}/${kind.type_name}/${child.ID}`,
 			method : 'POST',
 			data   : data
-		} ).then( result => console.log( result ) );
+		} );
 	}
 
 	const newChildObject = ( kind: ObjectKindChild ) => {
@@ -216,7 +218,7 @@ const ChildObjectsEdit = ( props: ChildObjectsEditProps ) => {
 	) ) : [];
 
 	return (
-		<div className = 'child-objects-block'>
+		<div { ...useBlockProps( { className: 'child-objects-block' } ) }>
 			{ kindSections }
 		</div>
 	)

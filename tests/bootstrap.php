@@ -42,6 +42,9 @@ function _manually_load_plugin()
 
 tests_add_filter("muplugins_loaded", "_manually_load_plugin");
 
+// Sites get these from the activation hook, which tests don't run.
+tests_add_filter("init", "MikeThicke\\WPMuseum\\add_museum_capabilities");
+
 // Start up the WP testing environment.
 require dirname(__FILE__) . "/includes/bootstrap.php";
 

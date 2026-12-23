@@ -126,7 +126,7 @@ class CollectionMainNavigationBlockTest extends WP_Museum_Test_Case {
 	public function test_collections_by_tags_filters_and_untagged() {
 		$tagged   = $this->collection( 'Tagged' );
 		$untagged = $this->collection( 'Untagged' );
-		wp_set_object_terms( $tagged, [ 'featured' ], 'collection_tag' );
+		wp_set_object_terms( $tagged, [ 'featured' ], 'wpm_collection_tag' );
 
 		$ids = fn( array $posts ) => array_map( fn( $p ) => $p->ID, $posts );
 
@@ -192,7 +192,7 @@ class CollectionMainNavigationBlockTest extends WP_Museum_Test_Case {
 	public function test_block_filters_by_tags() {
 		$tagged   = $this->collection( 'Tagged one' );
 		$untagged = $this->collection( 'Untagged one' );
-		wp_set_object_terms( $tagged, [ 'featured' ], 'collection_tag' );
+		wp_set_object_terms( $tagged, [ 'featured' ], 'wpm_collection_tag' );
 
 		$html = $this->render( [ 'tags' => [ 'featured' ] ] );
 		$this->assertSame( [ 'Tagged one' ], $this->titles_in_order( $html ) );

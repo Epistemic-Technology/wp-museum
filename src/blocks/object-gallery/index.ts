@@ -40,7 +40,7 @@ import { museum } from '../../icons';
 
 
 registerMuseumBlock( 'wp-museum/object-gallery', {
-	title      : __( 'Object Gallery' ),
+	title      : __( 'Object Gallery', 'wp-museum' ),
 	icon       : museum,
 	category   : 'wp-museum',
 	edit       : edit,

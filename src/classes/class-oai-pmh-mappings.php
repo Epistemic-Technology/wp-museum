@@ -256,7 +256,7 @@ class OaiPmhMappings {
 		}
 
 		$site_url   = get_site_url();
-		$parsed_url = parse_url( $site_url );
+		$parsed_url = wp_parse_url( $site_url );
 
 		if ( ! $parsed_url || ! isset( $parsed_url['host'] ) ) {
 			return 'site:';

@@ -13,85 +13,80 @@ namespace MikeThicke\WPMuseum;
 
 defined( 'ABSPATH' ) || exit;
 
-$collection_options   = [
-	'type'         => WPM_PREFIX . 'collection',
-	'label'        => 'Collection',
-	'label_plural' => 'Collections',
-	'description'  => 'Contains related museum objects.',
-	'menu_icon'    => museum_icon(),
-	'hierarchical' => true,
-	'options'      => [
-		'capabilities' => [
-			'edit_posts'           => WPM_PREFIX . 'edit_collections',
-			'edit_others_posts'    => WPM_PREFIX . 'edit_others_collections',
-			'publish_posts'        => WPM_PREFIX . 'publish_collections',
-			'read_private_posts'   => WPM_PREFIX . 'read_private_collections',
-			'delete_posts'         => WPM_PREFIX . 'delete_collections',
-			'edit_published_posts' => WPM_PREFIX . 'edit_published_collections',
-		],
-		'map_meta_cap' => true,
-		'template'     => [
-			[ 'core/paragraph', [ 'placeholder' => 'A general description of the collection...' ] ],
-			[ 'wp-museum/collection-objects' ],
-		],
-	],
-];
-$collection_post_type = new CustomPostType( $collection_options );
-$collection_post_type->add_support( [ 'thumbnail', 'custom-fields' ] );
-$collection_post_type->add_taxonomy( 'collection_tag' );
-
-/*
- * Custom Fields
+/**
+ * Create the collection post type and its meta fields.
  */
-$categories       = get_categories( array( 'hide_empty' => false ) );
-$category_options = [ -1 => '' ];
-foreach ( $categories as $category ) {
-	$category_options[ $category->cat_ID ] = $category->name;
-}
-$collection_post_type->register_post_meta( 'associated_category', 'string', 'Associated Category' );
-$collection_post_type->register_post_meta( 'include_sub_collections', 'boolean', 'Include Sub Collections' );
-$collection_post_type->register_post_meta( 'include_child_categories', 'boolean', 'Include Child Categories' );
-$collection_post_type->register_post_meta( 'single_page', 'boolean', 'Single Page View', [ 'default' => true ] );
-$collection_post_type->register_post_meta( 'collection_term_id', 'number', 'Associated Collection Term ID' );
-$collection_post_type->register_post_meta( 'auto_collection', 'boolean', 'Automatically Add Objects to Collection', [ 'default' => false ] );
-$collection_post_type->register_post_meta(
-	'object_tags',
-	'array',
-	'Object Tags',
-	[
-		'default'      => [],
-		'show_in_rest' => [
-			'schema' => [
-				'type'  => 'array',
-				'items' => [
-					'type' => 'string',
+function create_collection_post_type() {
+	$post_type = new CustomPostType(
+		[
+			'type'         => WPM_PREFIX . 'collection',
+			'label'        => __( 'Collection', 'wp-museum' ),
+			'label_plural' => __( 'Collections', 'wp-museum' ),
+			'description'  => __( 'Contains related museum objects.', 'wp-museum' ),
+			'menu_icon'    => museum_icon(),
+			'hierarchical' => true,
+			'options'      => [
+				'capabilities' => [
+					'edit_posts'           => WPM_PREFIX . 'edit_collections',
+					'edit_others_posts'    => WPM_PREFIX . 'edit_others_collections',
+					'publish_posts'        => WPM_PREFIX . 'publish_collections',
+					'read_private_posts'   => WPM_PREFIX . 'read_private_collections',
+					'delete_posts'         => WPM_PREFIX . 'delete_collections',
+					'edit_published_posts' => WPM_PREFIX . 'edit_published_collections',
+				],
+				'map_meta_cap' => true,
+				'template'     => [
+					[ 'core/paragraph', [ 'placeholder' => __( 'A general description of the collection...', 'wp-museum' ) ] ],
+					[ 'wp-museum/collection-objects' ],
 				],
 			],
-		],
-	]
-);
-/*
- * Register the post type (CustomPostType)
- */
-$collection_post_type->register();
+		]
+	);
+	$post_type->add_support( [ 'thumbnail', 'custom-fields' ] );
+	$post_type->add_taxonomy( WPM_PREFIX . 'collection_tag' );
 
-/*
- * Collection Tag taxonomy ( separate from post tag taxonomy ).
+	$post_type->register_post_meta( WPM_PREFIX . 'associated_category', 'string', 'Associated Category' );
+	$post_type->register_post_meta( WPM_PREFIX . 'include_sub_collections', 'boolean', 'Include Sub Collections' );
+	$post_type->register_post_meta( WPM_PREFIX . 'include_child_categories', 'boolean', 'Include Child Categories' );
+	$post_type->register_post_meta( WPM_PREFIX . 'single_page', 'boolean', 'Single Page View', [ 'default' => true ] );
+	$post_type->register_post_meta( WPM_PREFIX . 'collection_term_id', 'number', 'Associated Collection Term ID' );
+	$post_type->register_post_meta( WPM_PREFIX . 'auto_collection', 'boolean', 'Automatically Add Objects to Collection', [ 'default' => false ] );
+	$post_type->register_post_meta(
+		WPM_PREFIX . 'object_tags',
+		'array',
+		'Object Tags',
+		[
+			'default'      => [],
+			'show_in_rest' => [
+				'schema' => [
+					'type'  => 'array',
+					'items' => [
+						'type' => 'string',
+					],
+				],
+			],
+		]
+	);
+
+	$post_type->register();
+}
+add_action( 'init', __NAMESPACE__ . '\create_collection_post_type', 1 );
+
+/**
+ * Register the taxonomy for tagging collections (separate from post tags).
  */
-add_action(
-	'init',
-	function () {
-		register_taxonomy(
-			'collection_tag',
-			WPM_PREFIX . 'collection',
-			[
-				'hierarchical' => false,
-				'show_in_rest' => true,
-			]
-		);
-	},
-	0
-);
+function register_collection_tag_taxonomy() {
+	register_taxonomy(
+		WPM_PREFIX . 'collection_tag',
+		WPM_PREFIX . 'collection',
+		[
+			'hierarchical' => false,
+			'show_in_rest' => true,
+			'rewrite'      => [ 'slug' => 'collection_tag' ],
+		]
+	);
+}
+add_action( 'init', __NAMESPACE__ . '\register_collection_tag_taxonomy', 0 );
 
 /**
  * Handle automatic creation and association of taxonomy terms when a collection is saved.
@@ -109,6 +104,11 @@ function handle_collection_term_association( $post_id, $post, $update ) {
 
 	// Only process our collection post type
 	if ( WPM_PREFIX . 'collection' !== $post->post_type ) {
+		return;
+	}
+
+	// The editor saves an "Auto Draft" as soon as Add New is clicked.
+	if ( 'auto-draft' === $post->post_status ) {
 		return;
 	}
 

@@ -134,10 +134,6 @@ class ObjectImageControllerTest extends BaseRESTTest {
 	 * Test POST images as subscriber returns 403.
 	 */
 	public function test_update_images_unauthorized_returns_403() {
-		// map_meta_cap triggers a notice when checking edit_post capability
-		// for dynamically registered post types in the test environment.
-		$this->setExpectedIncorrectUsage( 'map_meta_cap' );
-
 		wp_set_current_user( $this->user_id );
 
 		$request = new \WP_REST_Request(
@@ -155,8 +151,6 @@ class ObjectImageControllerTest extends BaseRESTTest {
 	 * Test POST images without images key returns error.
 	 */
 	public function test_update_images_without_images_key_returns_error() {
-		$this->setExpectedIncorrectUsage( 'map_meta_cap' );
-
 		wp_set_current_user( $this->admin_id );
 
 		$request = new \WP_REST_Request(

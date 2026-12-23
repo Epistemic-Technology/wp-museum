@@ -1,9 +1,9 @@
 {
     "$schema": "https://schemas.wp.org/trunk/block.json",
-    "apiVersion": 2,
+    "apiVersion": 3,
     "name": "wp-museum/feature-collection-widget",
     "title": "Featured Collection",
-    "category": "widgets",
+    "category": "wp-museum",
     "icon": "wp-museum",
     "description": "Lists the collections the current museum object belongs to, with image and description. Renders only on museum object pages.",
     "textdomain": "wp-museum",

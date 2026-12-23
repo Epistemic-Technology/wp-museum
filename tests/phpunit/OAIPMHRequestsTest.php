@@ -67,7 +67,8 @@ class OAIPMHRequestsTest extends WP_Museum_Test_Case
         );
 
         // Set up query var
-        set_query_var("oai_pmh", "1");
+        update_option("wpm_oai_pmh_enabled", true);
+        set_query_var("wpm_oai_pmh", "1");
     }
 
     /**
@@ -472,7 +473,7 @@ class OAIPMHRequestsTest extends WP_Museum_Test_Case
     public function test_handle_oai_pmh_request_no_query_var()
     {
         // Clear the query var
-        set_query_var("oai_pmh", "");
+        set_query_var("wpm_oai_pmh", "");
 
         $_GET = ["verb" => "Identify"];
         $_POST = [];
@@ -683,7 +684,7 @@ class OAIPMHRequestsTest extends WP_Museum_Test_Case
         // Clean up global variables
         $_GET = [];
         $_POST = [];
-        set_query_var("oai_pmh", "");
+        set_query_var("wpm_oai_pmh", "");
 
         MuseumTestData::cleanup_test_data();
         parent::tearDown();

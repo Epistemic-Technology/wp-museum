@@ -21,7 +21,7 @@ class Collection_Tree_Widget extends \WP_Widget {
 	public function __construct() {
 		parent::__construct(
 			WPM_PREFIX . 'collection_tree_widget',
-			'Collection Tree Widget',
+			__( 'Collection Tree Widget', 'wp-museum' ),
 			[ 'description' => __( 'Widget for displaying hierarchical list of collections with current collection indicated', 'wp-museum' ) ]
 		);
 	}
@@ -71,9 +71,9 @@ class Collection_Tree_Widget extends \WP_Widget {
 			$list_html .= '<li>';
 			if ( $current_collection_id !== $child_collection->ID ) {
 				$link       = get_permalink( $child_collection );
-				$list_html .= "<a href='$link'>{$child_collection->post_title}</a>";
+				$list_html .= "<a href='" . esc_url( $link ) . "'>" . esc_html( $child_collection->post_title ) . '</a>';
 			} else {
-				$list_html .= $child_collection->post_title;
+				$list_html .= esc_html( $child_collection->post_title );
 			}
 			$list_html .= self::child_collection_list_html( $child_collection, $current_collection_id );
 			$list_html .= '</li>';
@@ -95,7 +95,7 @@ class Collection_Tree_Widget extends \WP_Widget {
 		$current_post = get_queried_object();
 
 		// Widget is only applicable to museum collections, so just return if not.
-		if ( ! $current_post || WPM_PREFIX . 'collection' !== $current_post->post_type ) {
+		if ( ! $current_post instanceof \WP_Post || WPM_PREFIX . 'collection' !== $current_post->post_type ) {
 			return;
 		}
 
@@ -201,18 +201,17 @@ class Collection_Tree_Widget extends \WP_Widget {
 			$widget_title = '';
 		}
 
-		//phpcs:disable
 		?>
 		<p>
-			<label for="<?= $this->get_field_id('widget-title') ?>">
-				<?php _e( 'Title:' ) ?>
+			<label for="<?php echo esc_attr( $this->get_field_id( 'widget-title' ) ); ?>">
+				<?php esc_html_e( 'Title:', 'wp-museum' ); ?>
 			</label>
 			<input 
 				type='text'
 				class='widefat' 
-				id='<?= $this->get_field_id('widget-title') ?>' 
-				name='<?= $this->get_field_name('widget-title') ?>' 
-				value='<?= esc_attr( $widget_title ) ?>' 
+				id='<?php echo esc_attr( $this->get_field_id( 'widget-title' ) ); ?>' 
+				name='<?php echo esc_attr( $this->get_field_name( 'widget-title' ) ); ?>' 
+				value='<?php echo esc_attr( $widget_title ); ?>' 
 			/>
 		</p>
 		<?php
@@ -229,8 +228,8 @@ class Collection_Tree_Widget extends \WP_Widget {
 	 * @return array Updated safe values to be saved.
 	 */
 	public function update( $new_instance, $old_instance ) {
-		$instance                       = [];
-		$instance['widget-title']       = esc_attr( $new_instance['widget-title'] );
+		$instance                 = [];
+		$instance['widget-title'] = sanitize_text_field( $new_instance['widget-title'] ?? '' );
 		return $instance;
 	}
 }

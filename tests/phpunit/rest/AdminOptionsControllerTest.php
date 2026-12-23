@@ -18,10 +18,10 @@ class AdminOptionsControllerTest extends BaseRESTTest {
 	 * Test admin options routes access control.
 	 */
 	public function test_admin_options_routes() {
-		// Admin options should be accessible for reading by editors+
+		// Admin options should be readable only by administrators
 		$this->assertRouteStatusEquals( TEST_REST_NAMESPACE . '/admin_options', 401, 'GET', 0 );
 		$this->assertRouteStatusEquals( TEST_REST_NAMESPACE . '/admin_options', 403, 'GET', $this->user_id );
-		$this->assertRouteIsAccessible( TEST_REST_NAMESPACE . '/admin_options', 'GET', $this->editor_id );
+		$this->assertRouteStatusEquals( TEST_REST_NAMESPACE . '/admin_options', 403, 'GET', $this->editor_id );
 		$this->assertRouteIsAccessible( TEST_REST_NAMESPACE . '/admin_options', 'GET', $this->admin_id );
 
 		// Admin options should only be writable by administrators.
@@ -52,7 +52,7 @@ class AdminOptionsControllerTest extends BaseRESTTest {
 		wp_set_current_user( $this->admin_id );
 
 		$request = new \WP_REST_Request( 'POST', TEST_REST_NAMESPACE . '/admin_options' );
-		$request->set_body( json_encode( [ 'allow_remote_requests' => 1 ] ) );
+		$request->set_body( json_encode( [ 'wpm_allow_remote_requests' => 1 ] ) );
 		$request->set_header( 'Content-Type', 'application/json' );
 		$response = rest_do_request( $request );
 

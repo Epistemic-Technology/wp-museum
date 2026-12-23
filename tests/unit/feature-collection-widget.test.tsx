@@ -54,6 +54,7 @@ jest.mock( '@wordpress/block-editor', () => ( {
 	InspectorControls: ( { children }: { children: React.ReactNode } ) => (
 		<div className="mock-inspector-controls">{ children }</div>
 	),
+	useBlockProps: ( props: object ) => props,
 } ) );
 
 const mockedApiFetch = apiFetch as unknown as jest.Mock;

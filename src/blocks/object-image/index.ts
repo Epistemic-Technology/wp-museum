@@ -42,7 +42,7 @@ import save from './save';
 import deprecated from './deprecated';
 
 registerMuseumBlock( 'wp-museum/object-image', {
-	title      : __( 'Object Image'),
+	title      : __( 'Object Image', 'wp-museum'),
 	icon       : museum,
 	category   : 'wp-museum',
 	supports   : {

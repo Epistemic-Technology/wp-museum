@@ -82,8 +82,8 @@ class OAIPMHTest extends WP_Museum_Test_Case
 
         // Check if the rule was added
         $rules = $wp_rewrite->extra_rules_top;
-        $this->assertArrayHasKey("^oai-pmh/?", $rules);
-        $this->assertEquals("index.php?oai_pmh=1", $rules["^oai-pmh/?"]);
+        $this->assertArrayHasKey("^oai-pmh/?\$", $rules);
+        $this->assertEquals("index.php?wpm_oai_pmh=1", $rules["^oai-pmh/?\$"]);
     }
 
     /**
@@ -94,7 +94,7 @@ class OAIPMHTest extends WP_Museum_Test_Case
         $vars = ["existing_var"];
         $result = \MikeThicke\WPMuseum\add_oai_pmh_query_vars($vars);
 
-        $this->assertContains("oai_pmh", $result);
+        $this->assertContains("wpm_oai_pmh", $result);
         $this->assertContains("existing_var", $result);
     }
 
@@ -103,6 +103,7 @@ class OAIPMHTest extends WP_Museum_Test_Case
      */
     public function test_get_oai_base_url()
     {
+        $this->set_permalink_structure('/%postname%/');
         $base_url = \MikeThicke\WPMuseum\get_oai_base_url();
 
         $this->assertStringContainsString("oai-pmh", $base_url);
@@ -198,7 +199,7 @@ class OAIPMHTest extends WP_Museum_Test_Case
         $invalid_result = \MikeThicke\WPMuseum\get_post_by_oai_identifier(
             "invalid"
         );
-        $this->assertInstanceOf("WP_Error", $invalid_result);
+        $this->assertNull($invalid_result);
     }
 
     /**
@@ -387,7 +388,7 @@ class OAIPMHTest extends WP_Museum_Test_Case
     }
 
     /**
-     * Test include_oai_pmh postmeta registration.
+     * Test wpm_include_oai_pmh postmeta registration.
      */
     public function test_register_oai_pmh_meta()
     {
@@ -397,14 +398,14 @@ class OAIPMHTest extends WP_Museum_Test_Case
         // Check if meta is registered for our test post types
         $registered_meta = get_registered_meta_keys('post', 'wpm_instrument');
 
-        $this->assertArrayHasKey('include_oai_pmh', $registered_meta);
-        $this->assertEquals('boolean', $registered_meta['include_oai_pmh']['type']);
-        $this->assertTrue($registered_meta['include_oai_pmh']['single']);
-        $this->assertTrue($registered_meta['include_oai_pmh']['default']);
+        $this->assertArrayHasKey('wpm_include_oai_pmh', $registered_meta);
+        $this->assertEquals('boolean', $registered_meta['wpm_include_oai_pmh']['type']);
+        $this->assertTrue($registered_meta['wpm_include_oai_pmh']['single']);
+        $this->assertTrue($registered_meta['wpm_include_oai_pmh']['default']);
     }
 
     /**
-     * Test include_oai_pmh default behavior (true when not set).
+     * Test wpm_include_oai_pmh default behavior (true when not set).
      */
     public function test_include_oai_pmh_default_true()
     {
@@ -412,7 +413,7 @@ class OAIPMHTest extends WP_Museum_Test_Case
         $post->post_type = "wpm_instrument";
 
         // Ensure meta is not set
-        delete_post_meta($post->ID, 'include_oai_pmh');
+        delete_post_meta($post->ID, 'wpm_include_oai_pmh');
 
         // Get identifier should work (post included by default)
         $identifier = \MikeThicke\WPMuseum\get_oai_identifier($post);
@@ -426,15 +427,15 @@ class OAIPMHTest extends WP_Museum_Test_Case
     }
 
     /**
-     * Test exclude from OAI-PMH when include_oai_pmh is false.
+     * Test exclude from OAI-PMH when wpm_include_oai_pmh is false.
      */
     public function test_exclude_from_oai_pmh()
     {
         $post = $this->test_data["telescope"];
         $post->post_type = "wpm_instrument";
 
-        // Set include_oai_pmh to false
-        update_post_meta($post->ID, 'include_oai_pmh', false);
+        // Set wpm_include_oai_pmh to false
+        update_post_meta($post->ID, 'wpm_include_oai_pmh', false);
 
         // Get identifier still works
         $identifier = \MikeThicke\WPMuseum\get_oai_identifier($post);
@@ -447,7 +448,7 @@ class OAIPMHTest extends WP_Museum_Test_Case
     }
 
     /**
-     * Test toggle include_oai_pmh from false to true.
+     * Test toggle wpm_include_oai_pmh from false to true.
      */
     public function test_toggle_include_oai_pmh()
     {
@@ -455,7 +456,7 @@ class OAIPMHTest extends WP_Museum_Test_Case
         $post->post_type = "wpm_instrument";
 
         // Start with excluded
-        update_post_meta($post->ID, 'include_oai_pmh', false);
+        update_post_meta($post->ID, 'wpm_include_oai_pmh', false);
 
         $identifier = \MikeThicke\WPMuseum\get_oai_identifier($post);
 
@@ -465,7 +466,7 @@ class OAIPMHTest extends WP_Museum_Test_Case
             $this->assertNull($found_post);
 
             // Toggle to included
-            update_post_meta($post->ID, 'include_oai_pmh', true);
+            update_post_meta($post->ID, 'wpm_include_oai_pmh', true);
 
             // Now should be found
             $found_post = \MikeThicke\WPMuseum\get_post_by_oai_identifier($identifier);
@@ -475,17 +476,17 @@ class OAIPMHTest extends WP_Museum_Test_Case
     }
 
     /**
-     * Test get_oai_posts respects include_oai_pmh meta.
+     * Test get_oai_posts respects wpm_include_oai_pmh meta.
      */
     public function test_get_oai_posts_respects_include_meta()
     {
         // Set one post to be excluded
         $telescope = $this->test_data["telescope"];
-        update_post_meta($telescope->ID, 'include_oai_pmh', false);
+        update_post_meta($telescope->ID, 'wpm_include_oai_pmh', false);
 
         // Set another to be included
         $microscope = $this->test_data["microscope"];
-        update_post_meta($microscope->ID, 'include_oai_pmh', true);
+        update_post_meta($microscope->ID, 'wpm_include_oai_pmh', true);
 
         // Get all OAI posts
         $posts = \MikeThicke\WPMuseum\get_oai_posts([]);
@@ -510,12 +511,12 @@ class OAIPMHTest extends WP_Museum_Test_Case
      */
     public function test_get_oai_posts_default_inclusion()
     {
-        // Don't set include_oai_pmh meta on any posts
+        // Don't set wpm_include_oai_pmh meta on any posts
         $telescope = $this->test_data["telescope"];
         $microscope = $this->test_data["microscope"];
 
-        delete_post_meta($telescope->ID, 'include_oai_pmh');
-        delete_post_meta($microscope->ID, 'include_oai_pmh');
+        delete_post_meta($telescope->ID, 'wpm_include_oai_pmh');
+        delete_post_meta($microscope->ID, 'wpm_include_oai_pmh');
 
         // Get all OAI posts
         $posts = \MikeThicke\WPMuseum\get_oai_posts([]);
@@ -537,7 +538,7 @@ class OAIPMHTest extends WP_Museum_Test_Case
     }
 
     /**
-     * Test various false values for include_oai_pmh meta.
+     * Test various false values for wpm_include_oai_pmh meta.
      */
     public function test_include_oai_pmh_false_values()
     {
@@ -548,28 +549,28 @@ class OAIPMHTest extends WP_Museum_Test_Case
 
         if ($identifier) {
             // Test with boolean false
-            update_post_meta($post->ID, 'include_oai_pmh', false);
+            update_post_meta($post->ID, 'wpm_include_oai_pmh', false);
             $found_post = \MikeThicke\WPMuseum\get_post_by_oai_identifier($identifier);
             $this->assertNull($found_post);
 
             // Test with string '0'
-            update_post_meta($post->ID, 'include_oai_pmh', '0');
+            update_post_meta($post->ID, 'wpm_include_oai_pmh', '0');
             $found_post = \MikeThicke\WPMuseum\get_post_by_oai_identifier($identifier);
             $this->assertNull($found_post);
 
             // Test with integer 0
-            update_post_meta($post->ID, 'include_oai_pmh', 0);
+            update_post_meta($post->ID, 'wpm_include_oai_pmh', 0);
             $found_post = \MikeThicke\WPMuseum\get_post_by_oai_identifier($identifier);
             $this->assertNull($found_post);
 
             // Test with true value (should be found)
-            update_post_meta($post->ID, 'include_oai_pmh', true);
+            update_post_meta($post->ID, 'wpm_include_oai_pmh', true);
             $found_post = \MikeThicke\WPMuseum\get_post_by_oai_identifier($identifier);
             $this->assertNotNull($found_post);
             $this->assertEquals($post->ID, $found_post->ID);
 
             // Test with string '1' (should be found)
-            update_post_meta($post->ID, 'include_oai_pmh', '1');
+            update_post_meta($post->ID, 'wpm_include_oai_pmh', '1');
             $found_post = \MikeThicke\WPMuseum\get_post_by_oai_identifier($identifier);
             $this->assertNotNull($found_post);
             $this->assertEquals($post->ID, $found_post->ID);

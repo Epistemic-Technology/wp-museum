@@ -13,7 +13,8 @@ import {
 import apiFetch from '@wordpress/api-fetch';
 
 import {
-	InspectorControls
+	InspectorControls,
+	useBlockProps
 } from '@wordpress/block-editor';
 
 import {
@@ -62,10 +63,13 @@ const FeaturedCollectionEdit = ( props: FeaturedCollectionEditProps ) => {
 	);
 
 	const getObjectData = () => {
+		// There is no current post in the site and widget editors.
+		if ( ! postID ) return;
 		apiFetch<MuseumObject>( { path: `${baseRestPath}/all/${postID}` } )
 			.then( result => {
 				setObjectData( result );
-			} );
+			} )
+			.catch( () => setObjectData( {} ) ); // Not a museum object.
 	}
 
 	useEffect( () => {
@@ -89,18 +93,21 @@ const FeaturedCollectionEdit = ( props: FeaturedCollectionEditProps ) => {
 		<>
 		<InspectorControls>
 			<CheckboxControl
-				label    = { __( 'Show collection featured image.' ) }
+				label    = { __( 'Show collection featured image.', 'wp-museum' ) }
 				checked  = { showFeatureImage }
 				onChange = { ( checked: boolean ) => setAttributes( { showFeatureImage: checked } ) }
 			/>
 			<CheckboxControl
-				label    = { __( 'Show collection description') }
+				label    = { __( 'Show collection description', 'wp-museum') }
 				checked  = { showDescription }
 				onChange = { ( checked: boolean ) => setAttributes( { showDescription: checked } ) }
 			/>
 		</InspectorControls>
-		<div className = 'wpm-feature-collection-widget'>
-			{ collectionBoxes.length > 0 && collectionBoxes }
+		<div { ...useBlockProps( { className: 'wpm-feature-collection-widget' } ) }>
+			{ collectionBoxes.length > 0 ?
+				collectionBoxes :
+				<em>{ __( 'Shows the collections of the museum object being viewed.', 'wp-museum' ) }</em>
+			}
 		</div>
 		</>
 	);
