@@ -39,6 +39,29 @@ function create_mobject_post_types() {
 }
 
 /**
+ * Registers the kinds' fields for REST users who weren't known at `init`.
+ *
+ * Fields are only registered for users who may see non-public ones, but
+ * WordPress doesn't identify a user with an application password until the REST
+ * API starts. Without this, their field values would be silently dropped.
+ *
+ * @param mixed $result Response to replace the requested one with. Unchanged.
+ * @return mixed
+ */
+function register_fields_for_rest_user( $result ) {
+	if ( ! did_action( 'init' ) || ! can_view_unpublished_objects() ) {
+		return $result;
+	}
+	foreach ( get_mobject_kinds() as $kind ) {
+		$fields = get_mobject_fields( $kind->kind_id );
+		if ( $fields && ! registered_meta_key_exists( 'post', array_key_first( $fields ), $kind->type_name ) ) {
+			( new ObjectPostType( $kind ) )->register_fields_meta();
+		}
+	}
+	return $result;
+}
+
+/**
  * Adds a link to the parent post for child posts.
  *
  * @param \WP_POST $post A post of some museum object post type.

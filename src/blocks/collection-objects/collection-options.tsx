@@ -3,7 +3,7 @@
  * options.
  */
 
-import { PluginDocumentSettingPanel } from "@wordpress/edit-post";
+import { PluginDocumentSettingPanel } from "@wordpress/editor";
 
 import { useSelect, useDispatch } from "@wordpress/data";
 
@@ -11,7 +11,6 @@ import { useState, useEffect } from "@wordpress/element";
 
 import {
   CheckboxControl,
-  SelectControl,
   FormTokenField,
 } from "@wordpress/components";
 
@@ -31,9 +30,7 @@ const CollectionSettingsPanel = (props: CollectionSettingsPanelProps) => {
 
   const {
     postType,
-    associatedCategory,
     autoCollection,
-    includeChildCategories,
     includeSubCollections,
     objectTags,
   } = useSelect((select) => {
@@ -43,38 +40,14 @@ const CollectionSettingsPanel = (props: CollectionSettingsPanelProps) => {
       getCurrentPostType: () => string;
       getEditedPostAttribute: (attribute: string) => any;
     };
-    const postMeta = getEditedPostAttribute("meta");
+    const postMeta = getEditedPostAttribute("meta") || {};
     return {
       postType: getCurrentPostType(),
-      associatedCategory: postMeta["wpm_associated_category"],
       autoCollection: !!postMeta["wpm_auto_collection"],
-      includeChildCategories: !!postMeta["wpm_include_child_categories"],
       includeSubCollections: !!postMeta["wpm_include_sub_collections"],
       objectTags: postMeta["wpm_object_tags"] || [],
     };
   }, []);
-
-  if (postType != WPM_PREFIX + "collection") {
-    return null;
-  }
-
-  const categories = useSelect((select) =>
-    (
-      select("core") as {
-        getEntityRecords: (
-          kind: string,
-          name: string,
-          query?: Record<string, unknown>
-        ) => { name: string; id: number }[] | null;
-      }
-    ).getEntityRecords("taxonomy", "category", { per_page: -1 })
-  );
-  const categoryOptions = !!categories
-    ? categories.map((catRecord) => ({
-        label: catRecord.name,
-        value: catRecord.id,
-      }))
-    : [];
 
   const updateMeta = (metaSlug: string, metaValue: unknown) => {
     editPost({
@@ -85,13 +58,18 @@ const CollectionSettingsPanel = (props: CollectionSettingsPanelProps) => {
   };
 
   // Initialize tokens from the post meta
-  const [tokens, setTokens] = useState<string[]>(objectTags);
+  const [tokens, setTokens] = useState<string[]>([]);
+  useEffect(() => setTokens(objectTags), [JSON.stringify(objectTags)]);
 
   // Update tokens and post meta when the value changes
   const handleTokenChange = (newTokens: (string | { value: string })[]) => {
     setTokens(newTokens as string[]);
     updateMeta("wpm_object_tags", newTokens);
   };
+
+  if (postType !== WPM_PREFIX + "collection") {
+    return null;
+  }
 
   return (
     <PluginDocumentSettingPanelUntyped

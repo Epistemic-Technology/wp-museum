@@ -67,7 +67,8 @@ const EmbeddedSearchEdit = ( props: EmbeddedSearchEditProps ) => {
 
 	const blockProps = useBlockProps({
 		className: 'wpm-embedded-search-block',
-		style: { maxWidth: `${maxWidth}%` }
+		// At 100% the theme's own content width applies.
+		style: maxWidth < 100 ? { maxWidth: `${maxWidth}%` } : {}
 	});
 
 	return (

@@ -10,8 +10,7 @@ import {
 } from '@wordpress/data';
 
 import {
-	registerPlugin,
-	getPlugin
+	registerPlugin
 } from '@wordpress/plugins';
 
 import { InspectorControls, useBlockProps } from '@wordpress/block-editor';
@@ -61,12 +60,6 @@ const CollectionObjects = ( { attributes, setAttributes }: CollectionObjectsProp
 		}
 	}, [ isSavingPost ] );
 
-	if ( typeof getPlugin( 'wpm-collection-settings-panel' ) === 'undefined' ) {
-		registerPlugin( 'wpm-collection-settings-panel', {
-			render: () => <CollectionSettingsPanel />
-		} );
-	}
-
 	return (
 		<>
 			<InspectorControls>
@@ -100,5 +93,9 @@ const CollectionObjects = ( { attributes, setAttributes }: CollectionObjectsProp
 		</>
 	);
 }
+
+registerPlugin( 'wpm-collection-settings-panel', {
+	render: () => <CollectionSettingsPanel />
+} );
 
 export default CollectionObjects;

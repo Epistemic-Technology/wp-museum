@@ -15,7 +15,7 @@ import {
 } from '../../icons';
 
 import {
-	Toolbar,
+	ToolbarGroup,
 	ToolbarButton,
 	Draggable,
 	Button
@@ -39,13 +39,7 @@ const MoveToolbar = ( props: MoveToolbarProps ) => {
 	} = props;
 
 	return (
-		// NOTE(wp-types): @wordpress/components' ToolbarProps requires a
-		// `label` prop (the accessible toolbar variant), but this legacy
-		// label-less usage works at runtime (renders as a ToolbarGroup).
-		// Props cast to keep current behavior compiling.
-		<Toolbar
-			{ ...( { className: 'image-item-move-toolbar' } as any ) }
-		>
+		<ToolbarGroup className = 'image-item-move-toolbar'>
 			<ToolbarButton
 				icon    = { chevronUp }
 				onClick = { moveUp }
@@ -75,7 +69,7 @@ const MoveToolbar = ( props: MoveToolbarProps ) => {
 				icon    = { chevronDown }
 				onClick = { moveDown }
 			/>
-		</Toolbar>
+		</ToolbarGroup>
 	);
 }
 
@@ -144,7 +138,9 @@ const ImgItem = ( props: ImgItemProps ) => {
 				title = 'Remove Image'
 			/>
 			<div className = 'img-attach-thumbnail'>
-				<img src = { ( thumbnail as ImageSizeTuple )[0] } alt = { alt || title || 'Image attachment' } />
+				{ thumbnail && (
+					<img src = { ( thumbnail as ImageSizeTuple )[0] } alt = { alt || title || 'Image attachment' } />
+				) }
 			</div>
 			<div className = 'img-attach-fields'>
 				<div>

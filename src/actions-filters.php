@@ -70,6 +70,20 @@ add_action( 'plugins_loaded', __NAMESPACE__ . '\db_version_check', 10 );
 add_action( 'rest_api_init', __NAMESPACE__ . '\rest_routes' );
 
 /**
+ * Register object fields for users WordPress identifies late.
+ *
+ * @see object-post-types.php::register_fields_for_rest_user()
+ */
+add_filter( 'rest_pre_dispatch', __NAMESPACE__ . '\register_fields_for_rest_user', 1 );
+
+/**
+ * Keep lists of objects in the same order from page to page.
+ *
+ * @see object-functions.php::stable_object_order()
+ */
+add_filter( 'posts_orderby', __NAMESPACE__ . '\stable_object_order', 10, 2 );
+
+/**
  * Register widgets
  *
  * @see widgets/class-associated-collection-widget.php

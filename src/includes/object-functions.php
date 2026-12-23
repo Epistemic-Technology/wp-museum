@@ -519,8 +519,8 @@ function prepare_object_search( array $params, array $kinds ): array {
 		);
 	}
 	if ( $only_title ) {
-		$query_args['search_columns']   = [ 'post_title' ];
-		$query_args['wpm_only_title']   = true; // Leave catalogue IDs out of it.
+		$query_args['search_columns'] = [ 'post_title' ];
+		$query_args['wpm_only_title'] = true; // Leave catalogue IDs out of it.
 	}
 	$title_query = sanitize_text_field( (string) ( $params['post_title'] ?? '' ) );
 	if ( ! empty( $title_query ) ) {
@@ -979,4 +979,26 @@ function extend_object_search_to_cat_fields( $search, $wp_query ) {
 		return $search;
 	}
 	return substr( $search, 0, $title_close_pos ) . ' OR ' . $cat_match . substr( $search, $title_close_pos );
+}
+
+/**
+ * Makes the order of museum objects unambiguous.
+ *
+ * Objects added together share a date, and the database may order ties
+ * differently for each page, repeating some objects and leaving others out.
+ *
+ * @param string    $orderby  The query's ORDER BY clause.
+ * @param \WP_Query $wp_query The query.
+ * @return string
+ */
+function stable_object_order( $orderby, $wp_query ) {
+	global $wpdb;
+	$types = array_filter( (array) $wp_query->get( 'post_type' ) );
+	if (
+		! $orderby || ! $types || str_contains( $orderby, "{$wpdb->posts}.ID" ) ||
+		array_diff( $types, get_object_type_names() )
+	) {
+		return $orderby;
+	}
+	return $orderby . ", {$wpdb->posts}.ID DESC";
 }

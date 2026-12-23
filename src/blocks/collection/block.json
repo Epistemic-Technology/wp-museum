@@ -64,7 +64,7 @@
     },
     "titleTag": {
       "type": "string",
-      "default": "left"
+      "default": "h3"
     },
     "displayTitle": {
       "type": "boolean",

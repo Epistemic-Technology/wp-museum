@@ -468,9 +468,13 @@ class ObjectKind {
 
 		$saved_kind = get_kind( $this->kind_id );
 
-		if ( $saved_kind && $saved_kind->type_name ) {
-			// The post type name is how existing objects are found, so it is
-			// fixed once the kind exists, whatever happens to the label.
+		if (
+			$saved_kind && $saved_kind->type_name &&
+			( $saved_kind->label === $this->label || $saved_kind->count_associated_posts() > 0 )
+		) {
+			// The post type name is how a kind's objects are found, so it is
+			// fixed once there are any. Until then it follows the label: the
+			// admin screen first saves a new kind with a placeholder label.
 			$this->name      = $saved_kind->name;
 			$this->type_name = $saved_kind->type_name;
 		} elseif ( $this->label ) {
@@ -540,6 +544,9 @@ class ObjectKind {
 		if ( ! $counts ) {
 			return 0;
 		}
+		// Opening "Add New" creates an empty auto-draft that nobody can see.
+		// WordPress deletes those itself.
+		unset( $counts->{'auto-draft'} );
 		return (int) array_sum( (array) $counts );
 	}
 

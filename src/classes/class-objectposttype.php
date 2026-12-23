@@ -58,7 +58,7 @@ class ObjectPostType {
 			'menu_icon'    => museum_icon(),
 			'hierarchical' => false,
 			'options'      => [
-				'capabilities'  => [
+				'capabilities'        => [
 					'edit_posts'           => WPM_PREFIX . 'edit_objects',
 					'edit_others_posts'    => WPM_PREFIX . 'edit_others_objects',
 					'publish_posts'        => WPM_PREFIX . 'publish_objects',
@@ -66,15 +66,15 @@ class ObjectPostType {
 					'delete_posts'         => WPM_PREFIX . 'delete_objects',
 					'edit_published_posts' => WPM_PREFIX . 'edit_published_objects',
 				],
-				'map_meta_cap'  => true,
+				'map_meta_cap'        => true,
 				'exclude_from_search' => (bool) $this->kind->exclude_from_search,
-				'template'      => [
+				'template'            => [
 					[ 'core/paragraph', [ 'placeholder' => __( 'A general description of the object...', 'wp-museum' ) ] ],
 					[ 'wp-museum/object-meta-block' ],
 					[ 'wp-museum/object-image-attachments-block' ],
 					[ 'wp-museum/child-objects-block' ],
 				],
-				'template_lock' => 'all',
+				'template_lock'       => 'all',
 			],
 		];
 

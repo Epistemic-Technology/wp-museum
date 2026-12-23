@@ -75,6 +75,8 @@ const Edit = (props: EditProps) => {
     saveError: null,
   });
 
+  const [isAddingField, setIsAddingField] = useState(false);
+
   // Drag and drop state
   const [draggedField, setDraggedField] = useState<number | null>(null);
   const [dragOverField, setDragOverField] = useState<number | null>(null);
@@ -398,6 +400,27 @@ const Edit = (props: EditProps) => {
     units: "",
   };
 
+  // Scroll a newly added field into view and flash a highlight so it's obvious
+  // something happened even when the row lands below the fold (#122). RAF waits
+  // for React to commit the new row before we query the DOM.
+  const highlightField = (domId: string) => {
+    requestAnimationFrame(() => {
+      const element = document.getElementById(domId);
+      if (!element) return;
+      const reduceMotion = window.matchMedia?.(
+        "(prefers-reduced-motion: reduce)",
+      )?.matches;
+      element.scrollIntoView({
+        behavior: reduceMotion ? "auto" : "smooth",
+        block: "center",
+      });
+      element.classList.add("field-accordion--just-added");
+      setTimeout(() => {
+        element.classList.remove("field-accordion--just-added");
+      }, 1600);
+    });
+  };
+
   const addField = async () => {
     if (!kindPostType || kindId === null) {
       setFieldsSaveState((prev) => ({
@@ -419,45 +442,34 @@ const Edit = (props: EditProps) => {
         sortedFields[0]["display_order"] + 1;
     }
 
-    const newFieldDomId = `field-accordion-${nextFieldId}`;
-
     setNextFieldId(nextFieldId - 1);
-    setFieldData(updatedFieldData);
-    setFieldsSaveState((prev) => ({ ...prev, hasUnsavedChanges: true }));
+    setIsAddingField(true);
 
-    // Scroll the newly inserted field into view and flash a highlight so
-    // it's obvious something happened even when the row lands below the
-    // fold (#122). RAF waits for React to commit the new row before we
-    // query the DOM.
-    requestAnimationFrame(() => {
-      const element = document.getElementById(newFieldDomId);
-      if (!element) return;
-      const reduceMotion = window.matchMedia?.(
-        "(prefers-reduced-motion: reduce)",
-      )?.matches;
-      element.scrollIntoView({
-        behavior: reduceMotion ? "auto" : "smooth",
-        block: "center",
-      });
-      element.classList.add("field-accordion--just-added");
-      setTimeout(() => {
-        element.classList.remove("field-accordion--just-added");
-      }, 1600);
-    });
-
+    // The field is shown once the server has given it an ID. Showing it any
+    // earlier would mean replacing it, and whatever had been typed into it.
     try {
-      await apiFetch({
-        path: `${baseRestPath}/${kindPostType}/fields`,
-        method: "POST",
-        data: updatedFieldData,
-      });
-      refreshFieldData();
+      const path = `${baseRestPath}/${kindPostType}/fields`;
+      await apiFetch({ path, method: "POST", data: updatedFieldData });
+      const savedFieldData = await apiFetch<FieldDataMap>({ path });
+
+      // Keep edits made to the other fields in the meantime.
+      setFieldData((current) => ({ ...savedFieldData, ...current }));
+      setFieldsSaveState((prev) => ({ ...prev, saveError: null }));
+
+      const newFieldId = Object.keys(savedFieldData).find(
+        (id) => !fieldData || !(id in fieldData),
+      );
+      if (newFieldId) {
+        highlightField(`field-accordion-${newFieldId}`);
+      }
     } catch (error) {
       console.error("Failed to add field:", error);
       setFieldsSaveState((prev) => ({
         ...prev,
         saveError: "Failed to add field.",
       }));
+    } finally {
+      setIsAddingField(false);
     }
   };
 
@@ -628,7 +640,8 @@ const Edit = (props: EditProps) => {
               <Button
                 onClick={addField}
                 variant="secondary"
-                disabled={isAnySaving}
+                isBusy={isAddingField}
+                disabled={isAnySaving || isAddingField}
               >
                 Add New Field
               </Button>
@@ -680,6 +693,9 @@ const Edit = (props: EditProps) => {
                 </li>
                 <li>
                   <strong>Flag:</strong> Yes/No checkbox
+                </li>
+                <li>
+                  <strong>Links:</strong> Links to objects, pages or websites
                 </li>
               </ul>
             </PanelBody>

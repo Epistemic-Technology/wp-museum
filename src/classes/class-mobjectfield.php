@@ -201,8 +201,6 @@ class MObjectField {
 			$instance->factors = [];
 		}
 
-		// The slug is the meta key the field's values are stored under, so it
-		// never changes once the field exists.
 		$instance->slug = $row->slug ?? '';
 		if ( ! $instance->slug ) {
 			$instance->set_field_slug_from_name();
@@ -291,20 +289,41 @@ class MObjectField {
 	}
 
 	/**
-	 * The slug this field already has in the database, if it has been saved.
+	 * The slug this field has in the database, if it has to be kept.
+	 *
+	 * It is the meta key the field's values are stored under, so it is fixed
+	 * once any object has a value. Until then it follows the field's name: the
+	 * admin screen first saves a new field with a placeholder name.
 	 */
 	private function saved_slug(): string {
 		global $wpdb;
 		if ( $this->field_id <= 0 ) {
 			return '';
 		}
-		return (string) $wpdb->get_var(
+		$saved = $wpdb->get_row(
 			$wpdb->prepare(
-				'SELECT slug FROM %i WHERE field_id = %d',
+				'SELECT slug, name, kind_id FROM %i WHERE field_id = %d',
 				$wpdb->prefix . WPM_PREFIX . 'mobject_fields',
 				$this->field_id
 			)
 		);
+		if ( ! $saved || ! $saved->slug ) {
+			return '';
+		}
+		if ( $saved->name === $this->name ) {
+			return $saved->slug;
+		}
+		$kind      = get_kind( (int) $saved->kind_id );
+		$has_value = $kind && $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT 1 FROM {$wpdb->postmeta} pm
+				INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id
+				WHERE pm.meta_key = %s AND p.post_type = %s LIMIT 1",
+				$saved->slug,
+				$kind->type_name
+			)
+		);
+		return $has_value ? $saved->slug : '';
 	}
 
 	/**
